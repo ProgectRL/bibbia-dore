@@ -1,0 +1,234 @@
+(() => {
+"use strict";
+const $ = s => document.querySelector(s), T = window.TAVOLE, P = window.PARTI;
+const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el = (tag, cls, ...dentro) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...dentro); return e; };
+const memoria = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, via: k => { try { localStorage.removeItem(k); } catch {} } };
+
+/* ---------- dedica personale: arriva nella parte del link dopo il #, che non lascia il dispositivo ---------- */
+function leggiDedica() {
+  const m = location.hash.match(/^#per=([\w-]+)$/);
+  if (m) {
+    try {
+      const b = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
+      const [a, testo, firma] = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+      memoria.set("dore-dedica", JSON.stringify({ a, testo, firma }));
+      memoria.via("dore-pagina");
+      history.replaceState(null, "", location.pathname);
+      return { a, testo, firma };
+    } catch { /* link rovinato: resta la dedica pubblica */ }
+  }
+  try { return JSON.parse(memoria.get("dore-dedica")) || window.DEDICA; } catch { return window.DEDICA; }
+}
+const D = leggiDedica();
+
+/* ---------- pagine ---------- */
+const pagine = [];
+const aggiungi = (cls, dentro, nome, rigida) => {
+  const i = pagine.length, p = el("div", `pagina ${i % 2 ? "sx" : "dx"} ${cls}`);
+  if (rigida) p.dataset.density = "hard";
+  p.append(dentro); pagine.push({ el: p, nome }); return i;
+};
+const foglio = html => { const f = el("div", "foglio"); f.innerHTML = html; return f; };
+const romano = n => { let r = ""; for (const [v, s] of [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { r += s; n -= v; } return r; };
+const PRIMA = 7, paginaDi = k => PRIMA + 2 * k;
+
+const cop = el("div", "cornice");
+cop.innerHTML = `<img src="img/copertina.webp" alt=""><h1>La Bibbia<br>di Doré</h1><p>Trenta tavole dall’Antico Testamento e dai libri deuterocanonici</p>`;
+aggiungi("rigida copertina", cop, "Copertina", true);
+aggiungi("risguardo", el("div"), "Copertina");
+aggiungi("centro fronte", foglio(`<p class="sopra">Gustave Doré</p><h2>La Bibbia<br>di Doré</h2><p class="sub">Trenta tavole dall’Antico Testamento e dai libri deuterocanonici</p><p class="anno">Incisioni della Sainte Bible<br>Tours, Alfred Mame, 1866</p>`), "Frontespizio");
+
+const ded = el("div", "foglio");
+ded.append(el("p", "a", D.a || ""));
+if (D.testo) ded.append(el("p", "parole" + (D.testo.length > 330 ? " lunghe" : ""), D.testo));
+if (D.firma) ded.append(el("p", "firma", D.firma));
+aggiungi("centro dedica", ded, "Dedica");
+
+aggiungi("prosa", foglio(`<h2>Prima di sfogliare</h2>
+<p>Nel 1866 Gustave Doré ha trentaquattro anni e dà alle stampe la sua Bibbia: più di duecento tavole, che entreranno nelle case di mezza Europa. Per generazioni di lettori l’Eden, il diluvio e la fossa dei leoni hanno avuto il volto che aveva dato loro lui.</p>
+<p>Doré disegnava sui blocchi di legno; altri li incidevano, riga dopo riga. I loro nomi sono negli angoli delle tavole, e qui li trovi accanto al suo.</p>
+<p>Ogni racconto ha due pagine: a sinistra la storia, a destra l’immagine. Prenditi tempo, e ingrandisci le tavole: molte cose si vedono solo da vicino.</p>
+<p>Le ultime otto vengono dai libri che la Bibbia cattolica e quella ortodossa conservano e quella ebraica no: Tobia, Giuditta, i Maccabei, le pagine greche di Ester e Daniele. Sono tra le meno conosciute, e tra le più belle.</p>`), "Prima di sfogliare");
+
+const sommario = parti => {
+  const f = el("div", "foglio");
+  if (parti[0] === 0) f.append(el("h2", "", "Indice"));
+  for (const q of parti) {
+    f.append(el("h3", "", P[q]));
+    T.forEach((t, k) => { if (t.parte === q) { const b = el("button", "", el("span", "", t.titolo), el("span", "", romano(k + 1))); b.type = "button"; b.dataset.vai = paginaDi(k); f.append(b); } });
+  }
+  return f;
+};
+aggiungi("sommario", sommario([0, 1, 2]), "Indice");
+aggiungi("sommario", sommario([3, 4]), "Indice");
+
+T.forEach((t, k) => {
+  const f = el("div", "foglio"), v = el("blockquote", "", t.verso, " "), c = el("cite", "", t.cita);
+  v.append(c);
+  f.append(el("p", "capo", P[t.parte]), el("h2", "", t.titolo), el("p", "passo", t.passo), v, el("p", "testo", t.testo), el("p", "guarda", t.guarda), el("p", "numero", romano(k + 1)));
+  aggiungi("racconto", f, `${romano(k + 1)}. ${t.titolo}`);
+  const g = el("div", "foglio"), im = el("img"), lente = el("button", "", "Ingrandisci");
+  im.alt = `${t.titolo}, incisione di Gustave Doré`; im.dataset.n = t.n; im.draggable = false;
+  const [l, h] = window.MISURE[t.n]; im.width = l; im.height = h;
+  lente.type = "button"; lente.dataset.lente = k;
+  g.append(im, el("div", "sotto", el("span", "", "Doré" + (t.incisore ? `, inciso da ${t.incisore}` : "")), lente));
+  aggiungi("tavola", g, `${romano(k + 1)}. ${t.titolo}`);
+});
+
+const ALBERO = aggiungi("prosa albero", foglio(window.ALBERO_PRONTO
+  ? `<h2>Da Adamo in poi</h2><p>Dietro ogni racconto c’è una famiglia. L’albero genealogico segue le generazioni da Adamo in avanti, con le età che la Bibbia riporta, sulla traccia dei rotoli medievali che le disegnavano per insegnarle.</p><a class="vai" href="albero/">Apri l’albero genealogico</a>`
+  : `<h2>Da Adamo in poi</h2><p>Dietro ogni racconto c’è una famiglia. Qui troverà posto l’albero genealogico, con le generazioni da Adamo in avanti e le età che la Bibbia riporta.</p>`), "Albero genealogico");
+
+aggiungi("prosa", foglio(`<h2>Nota</h2>
+<p>Gustave Doré nacque a Strasburgo nel 1832 e morì a Parigi nel 1883. Illustrò Dante, Cervantes, Milton, La Fontaine, le fiabe di Perrault. Disegnava fin da bambino, da autodidatta.</p>
+<p class="minuto">Le incisioni sono di pubblico dominio. Vengono dalle scansioni raccolte da Felix Just, S.J. (catholic-resources.org) e distribuite da Nainoia Inc (AionianBible.org). Sono state raddrizzate, ritagliate e virate sul colore di questa carta; il disegno non è stato toccato.</p>
+<p class="minuto">I testi sono stati scritti per questo libro. Anche i versetti sono resi in italiano per l’occasione, a volte in forma abbreviata: per la lettura e la preghiera rimandano alla Bibbia, di cui seguono la numerazione CEI.</p>
+<p class="minuto">Caratteri EB Garamond e Cormorant Garamond.</p>`), "Nota");
+aggiungi("rigida", el("div", "cornice"), "Fine", true);
+
+/* ---------- libro ---------- */
+const ALTO = 1.46, libro = $("#libro"), posto = $("#posto"), N = pagine.length;
+pagine.forEach(p => libro.append(p.el));
+const flip = new St.PageFlip(libro, { width: 1000, height: 1000 * ALTO, size: "stretch", minWidth: 9999, maxWidth: 10000, minHeight: 1, maxHeight: 14600,
+  showCover: true, usePortrait: true, mobileScrollSupport: false, maxShadowOpacity: .45, flippingTime: calmo ? 1 : 850, swipeDistance: 24, showPageCorners: !calmo, disableFlipByClick: true });
+
+let singola = null;
+/* Due ritocchi a StPageFlip, che a pagina singola: non torna indietro se lo sfoglio con un clic è spento,
+   e lascia cadere il foglio se il dito non esce dallo schermo. */
+for (const m of ["flipPrev", "flipNext"]) {
+  const suo = flip[m].bind(flip);
+  flip[m] = angolo => { const i = flip.getSettings(); i.disableFlipByClick = false; try { suo(angolo); } finally { i.disableFlipByClick = true; } };
+}
+function misura() {
+  const s = $("#scena"), W = s.clientWidth - 12, H = s.clientHeight - 8;
+  singola = W < H * 1.02;
+  flip.getSettings().usePortrait = singola;
+  const pag = Math.min(singola ? W : W / 2, H / ALTO);
+  posto.style.width = Math.floor(singola ? pag : pag * 2) + "px";
+}
+misura();
+let meta = 0;
+const daHash = () => { const m = location.hash.match(/^#tavola-(\d+)$/); return m && T[m[1] - 1] ? paginaDi(m[1] - 1) : null; };
+const inizio = daHash() ?? Math.min(N - 1, +memoria.get("dore-pagina") || 0);
+flip.loadFromHTML(pagine.map(p => p.el));
+const mano = flip.getFlipController(), lascia = mano.stopMove.bind(mano);
+mano.stopMove = () => {
+  const c = mano.calc, r = mano.getBoundsRect();
+  if (singola && c && c.getDirection() === 0 && c.getPosition().x < r.pageWidth * .6)
+    mano.animateFlippingTo(c.getPosition(), { x: -r.pageWidth, y: c.getCorner() === "bottom" ? r.height : 0 }, true);
+  else lascia();
+};
+if (inizio) flip.turnToPage(inizio);
+
+// Il tratteggio è fittissimo: si carica la misura più vicina ai punti reali dello schermo, per non creare effetti ottici
+const punti = posto.clientWidth / (singola ? 1 : 2) * .86 * devicePixelRatio;
+const lato = [460, 640, 860, 1150].find(l => l >= punti * .93) || 1150;
+const tavola = n => `img/tavole/${lato}/${n}.webp`;
+const corsa = $("#corsa"); corsa.max = N - 1;
+const carica = i => { for (let k = i - 3; k <= i + 5; k++) { const im = pagine[k]?.el.querySelector("img[data-n]"); if (im) { im.src = tavola(im.dataset.n); delete im.dataset.n; } } };
+function stato() {
+  const i = flip.getCurrentPageIndex();
+  meta = i; carica(i);
+  $("#dove").textContent = pagine[i].nome === "Copertina" && i ? "Frontespizio" : pagine[i].nome;
+  corsa.value = i;
+  $("#b-prima").disabled = i === 0;
+  $("#b-dopo").disabled = i >= N - 1;
+  // libro chiuso: la copertina sta al centro invece che a destra (o a sinistra, sul retro)
+  posto.style.transform = singola ? "" : i === 0 ? "translateX(-25%)" : i >= N - 1 ? "translateX(25%)" : "";
+  memoria.set("dore-pagina", i);
+  const k = (i - PRIMA) >> 1, h = i >= PRIMA && T[k] ? `#tavola-${k + 1}` : " ";
+  history.replaceState(null, "", h === " " ? location.pathname : h);
+}
+flip.on("flip", stato);
+flip.on("changeState", e => { if (e.data === "read") stato(); else if (e.data === "flipping" || e.data === "user_fold") posto.style.transform = ""; });
+stato();
+
+const vai = i => { i = Math.max(0, Math.min(N - 1, i)); carica(i); flip.turnToPage(i); stato(); };
+const dopo = () => { carica(flip.getCurrentPageIndex() + 2); flip.flipNext(); }, prima = () => flip.flipPrev();
+$("#b-dopo").onclick = dopo; $("#b-prima").onclick = prima;
+corsa.addEventListener("input", () => { carica(+corsa.value); $("#dove").textContent = pagine[corsa.value].nome; });
+corsa.addEventListener("change", () => vai(+corsa.value));
+addEventListener("keydown", e => {
+  if (document.querySelector("dialog[open]") || e.target === corsa || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); dopo(); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prima(); }
+  else if (e.key === "Home") vai(0);
+  else if (e.key === "End") vai(N - 1);
+});
+addEventListener("hashchange", () => { const i = daHash(); if (i !== null) vai(i); else if (/^#per=/.test(location.hash)) location.reload(); });
+let attesa;
+new ResizeObserver(() => { clearTimeout(attesa); attesa = setTimeout(() => { misura(); flip.update(); stato(); }, 80); }).observe($("#scena"));
+
+/* un tocco sulla copertina chiusa la apre; altrove si sfoglia dagli angoli, trascinando o con le frecce */
+pagine[0].el.addEventListener("click", dopo);
+
+/* ---------- indice ---------- */
+const indice = $("#indice"), voci = $("#voci");
+const voce = (nome, nota, i) => { const b = el("button", "", el("span", "", nome), el("small", "", nota)); b.type = "button"; b.dataset.vai = i; return b; };
+voci.append(voce("Dedica", "", 3), voce("Prima di sfogliare", "", 4));
+P.forEach((n, q) => { voci.append(el("h3", "", n)); T.forEach((t, k) => { if (t.parte === q) voci.append(voce(t.titolo, t.passo, paginaDi(k))); }); });
+voci.append(el("h3", "", "In fondo al libro"), voce("Albero genealogico", "", ALBERO), voce("Nota", "", ALBERO + 1));
+$("#b-indice").onclick = () => indice.showModal();
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (e.target === indice) indice.close();
+  if (!b) return;
+  if (b.dataset.vai) { indice.close(); vai(+b.dataset.vai); }
+  else if (b.dataset.lente) apri(+b.dataset.lente);
+  else if ("chiudi" in b.dataset) b.closest("dialog").close();
+});
+
+/* ---------- lente ---------- */
+const lente = $("#lente"), vetro = $("#vetro"), img = $("#grande");
+let quale = "", z = 1, x = 0, y = 0, minimo = 1, L = 1, A = 1; const dita = new Map();
+const posa = () => {
+  const w = vetro.clientWidth, h = vetro.clientHeight, fw = L * z, fh = A * z;
+  x = fw <= w ? (w - fw) / 2 : Math.min(0, Math.max(w - fw, x));
+  y = fh <= h ? (h - fh) / 2 : Math.min(0, Math.max(h - fh, y));
+  img.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  // da lontano basta la tavola della pagina; la piena risoluzione arriva quando serve
+  const via = z * devicePixelRatio > .55 ? `img/grandi/${quale}.webp` : tavola(quale);
+  if (img.getAttribute("src") !== via) img.src = via;
+};
+const zoom = (f, cx, cy) => { const n = Math.min(Math.max(z * f, minimo), Math.max(2, minimo * 6)); x = cx - (cx - x) * n / z; y = cy - (cy - y) * n / z; z = n; posa(); };
+const adatta = () => { minimo = Math.min(vetro.clientWidth / L, vetro.clientHeight / A); z = minimo; posa(); };
+function apri(k) {
+  const t = T[k]; [L, A] = window.MISURE[t.n];
+  img.style.width = L + "px"; img.style.height = A + "px";
+  img.style.background = `url(${tavola(t.n)}) 0 0/100% 100%`;
+  img.alt = `${t.titolo}, incisione di Gustave Doré`;
+  quale = t.n;
+  lente.showModal(); adatta();
+}
+lente.addEventListener("close", () => { img.removeAttribute("src"); dita.clear(); });
+addEventListener("resize", () => { if (lente.open) adatta(); });
+$("#piu").onclick = () => zoom(1.6, vetro.clientWidth / 2, vetro.clientHeight / 2);
+$("#meno").onclick = () => zoom(1 / 1.6, vetro.clientWidth / 2, vetro.clientHeight / 2);
+vetro.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY); }, { passive: false });
+vetro.addEventListener("dblclick", e => z > minimo * 1.05 ? adatta() : zoom(3, e.clientX, e.clientY));
+vetro.addEventListener("pointerdown", e => { vetro.setPointerCapture(e.pointerId); dita.set(e.pointerId, [e.clientX, e.clientY]); });
+vetro.addEventListener("pointermove", e => {
+  const v = dita.get(e.pointerId); if (!v) return;
+  const n = [e.clientX, e.clientY];
+  if (dita.size === 1) { x += n[0] - v[0]; y += n[1] - v[1]; posa(); }
+  else {
+    const o = [...dita].find(([id]) => id !== e.pointerId)[1], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    x += (n[0] - v[0]) / 2; y += (n[1] - v[1]) / 2;
+    zoom(d(n, o) / (d(v, o) || 1), (n[0] + o[0]) / 2, (n[1] + o[1]) / 2);
+  }
+  dita.set(e.pointerId, n);
+});
+for (const n of ["pointerup", "pointercancel"]) vetro.addEventListener(n, e => dita.delete(e.pointerId));
+
+/* ---------- schermo intero, uso senza rete ---------- */
+const bs = $("#b-schermo");
+if (!document.documentElement.requestFullscreen) bs.hidden = true;
+bs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+document.addEventListener("fullscreenchange", () => { bs.textContent = document.fullscreenElement ? "Esci da schermo intero" : "Schermo intero"; });
+if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", async () => {
+  await navigator.serviceWorker.register("sw.js");
+  const sw = (await navigator.serviceWorker.ready).active;
+  if (!navigator.connection?.saveData) setTimeout(() => sw.postMessage(T.map(t => tavola(t.n))), 4000);
+});
+})();

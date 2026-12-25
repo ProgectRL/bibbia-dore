@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Bibbia di Doré</title>
+<meta name="description" content="Trenta incisioni di Gustave Doré dall’Antico Testamento e dai libri deuterocanonici, in un libro da sfogliare.">
+<meta name="theme-color" content="#1d1915">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="La Bibbia di Doré">
+<meta property="og:description" content="Trenta incisioni di Gustave Doré dall’Antico Testamento e dai libri deuterocanonici, in un libro da sfogliare.">
+<meta property="og:url" content="https://progectrl.github.io/bibbia-dore/">
+<meta property="og:image" content="https://progectrl.github.io/bibbia-dore/img/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icona-192.png">
+<link rel="apple-touch-icon" href="img/icona-180.png">
+<meta name="apple-mobile-web-app-title" content="Doré">
+<link rel="preload" href="fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<header class="barra">
+  <button id="b-indice" type="button" aria-haspopup="dialog">Indice</button>
+  <button id="b-schermo" type="button">Schermo intero</button>
+</header>
+<main id="scena" aria-label="Libro da sfogliare"><div id="posto"><div id="libro"></div></div></main>
+<nav class="passi" aria-label="Sfoglia">
+  <button id="b-prima" type="button" aria-label="Pagina precedente">‹</button>
+  <div class="dove"><p id="dove" aria-live="polite"></p><input id="corsa" type="range" min="0" value="0" aria-label="Vai alla pagina"></div>
+  <button id="b-dopo" type="button" aria-label="Pagina successiva">›</button>
+</nav>
+
+<dialog id="indice" aria-labelledby="t-indice">
+  <div class="testa"><h2 id="t-indice">Indice</h2><button type="button" data-chiudi>Chiudi</button></div>
+  <div id="voci"></div>
+</dialog>
+
+<dialog id="lente" aria-label="Tavola ingrandita">
+  <div id="vetro"><img id="grande" alt="" draggable="false"></div>
+  <div class="comandi"><button type="button" id="meno" aria-label="Riduci">−</button><button type="button" id="piu" aria-label="Ingrandisci">+</button><button type="button" data-chiudi>Chiudi</button></div>
+</dialog>
+<noscript><p class="senza">Per sfogliare il libro serve JavaScript attivo.</p></noscript>
+<script src="vendor/page-flip.browser.js"></script>
+<script src="dati/dedica.js"></script>
+<script src="dati/tavole.js"></script>
+<script src="dati/misure.js"></script>
+<script src="dati/albero.js"></script>
+<script src="js/libro.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+@font-face{font-family:"EB Garamond";src:url(../fonts/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../fonts/eb-garamond-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../fonts/eb-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+
+:root{--carta:#f8f1e2;--ink:#2c2a22;--seppia:#7a4a24;--rosso:#7c1f1a;--riga:#d6c8a8;--fondo:#1d1915;--chiaro:#e9dcc0;--oro:#cda65a;
+  --testo:"EB Garamond",Palatino,Georgia,serif;--titolo:"Cormorant Garamond","EB Garamond",Palatino,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo);color:var(--chiaro);font:17px/1.4 var(--testo)}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px}
+button:hover{color:#fff}
+:focus-visible{outline:2px solid var(--oro);outline-offset:-2px}
+h1,h2,h3,p{margin:0}
+
+.barra{display:flex;justify-content:space-between;padding:0 6px}
+#scena{display:grid;place-items:center;min-height:0;overflow:hidden}
+#posto{transition:transform .8s cubic-bezier(.3,.1,.2,1)}
+#libro{min-width:0!important;min-height:0!important;touch-action:pan-y pinch-zoom}
+.passi{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px 4px}
+.passi>button{font-size:34px;line-height:1;width:56px}
+.passi>button:disabled{opacity:.25;cursor:default}
+.dove{width:min(440px,60vw);text-align:center}
+.dove p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
+#corsa{width:100%;height:24px;margin:0;accent-color:var(--oro);cursor:pointer;display:block}
+
+/* ---------- pagine: ogni misura è in cqw, così il foglio si ridimensiona come una stampa ---------- */
+.pagina{background:var(--carta);color:var(--ink);overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none}
+.pagina::after{content:"";position:absolute;inset:0;pointer-events:none}
+.pagina.sx::after{background:linear-gradient(to left,#3a2a1433,#3a2a1412 3%,transparent 11%)}
+.pagina.dx::after{background:linear-gradient(to right,#3a2a1433,#3a2a1412 3%,transparent 11%)}
+.pagina.rigida::after{background:none}
+.foglio{position:absolute;inset:0;padding:8cqw 9.5cqw 5cqw;display:flex;flex-direction:column;font-size:4.15cqw;line-height:1.36}
+
+.racconto .capo{font-style:italic;color:var(--seppia);font-size:3.7cqw}
+.racconto h2{font:600 8.8cqw/1.02 var(--titolo);margin:1.2cqw 0 1cqw;text-wrap:balance}
+.racconto .passo{color:var(--seppia);font-size:3.7cqw}
+.racconto blockquote{margin:3.6cqw 0;padding:2.7cqw 0;border:solid var(--riga);border-width:1px 0;font:italic 500 5.5cqw/1.22 var(--titolo);color:var(--rosso);text-wrap:balance}
+.racconto cite{font:400 3.6cqw/1 var(--testo);color:var(--seppia);white-space:nowrap;margin-left:1cqw}
+.racconto .testo{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 4 3}
+.racconto .testo::first-letter{font:600 14.4cqw/.72 var(--titolo);color:var(--rosso);float:left;padding:.75cqw 1.3cqw 0 0}
+.racconto .guarda{margin-top:auto;padding-top:2.4cqw;font-size:3.85cqw;line-height:1.33;color:#5a4a34;font-style:italic}
+.numero{text-align:center;font-size:3.4cqw;line-height:1.2;color:var(--seppia);margin-top:2cqw}
+
+.tavola .foglio{padding:7cqw 7cqw 5cqw;align-items:center;justify-content:center}
+.tavola img{display:block;width:100%;height:auto;background:#cfc4ac}
+.tavola .sotto{width:100%;display:flex;justify-content:space-between;align-items:center;gap:3cqw;margin-top:1.6cqw;font-size:3.3cqw;color:var(--seppia);min-height:44px}
+.tavola .sotto button{color:var(--rosso);padding:0;text-decoration:underline;text-decoration-color:var(--riga);text-underline-offset:.25em;flex:none}
+.tavola .sotto button:hover{text-decoration-color:currentColor}
+
+.rigida{background:#4a1613;color:var(--oro);box-shadow:inset 0 0 14cqw #1c050599}
+.rigida .cornice{position:absolute;inset:4.5cqw;border:.5cqw solid var(--oro);outline:.2cqw solid var(--oro);outline-offset:-1.7cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9cqw 8cqw}
+.copertina img{width:57cqw;aspect-ratio:1/1.12;object-fit:cover;object-position:60% 12%;border:.5cqw solid var(--oro);margin-bottom:6.5cqw}
+.copertina h1{font:600 13.6cqw/.92 var(--titolo);color:#e3c27c}
+.copertina p{font:italic 500 5cqw/1.2 var(--titolo);margin-top:3.6cqw;color:#dcc08a}
+.risguardo{background:#5b211c}
+.risguardo.dx::after,.risguardo.sx::after{opacity:.9}
+
+.centro .foglio{align-items:center;justify-content:center;text-align:center}
+.fronte h2{font:600 14cqw/.95 var(--titolo);color:var(--rosso)}
+.fronte p{font:italic 500 5.4cqw/1.3 var(--titolo)}
+.fronte .sopra{margin-bottom:8cqw}
+.fronte .sub{margin-top:5cqw;max-width:66cqw}
+.fronte .anno{margin-top:26cqw;font:400 3.8cqw/1.4 var(--testo);color:var(--seppia)}
+.dedica .a{font:italic 500 9.4cqw/1.1 var(--titolo);color:var(--rosso);text-wrap:balance}
+.dedica .parole{margin-top:6cqw;font-size:5cqw;line-height:1.45;white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
+.dedica .parole.lunghe{font-size:4.1cqw}
+.dedica .firma{margin-top:6cqw;font:italic 500 6cqw/1.2 var(--titolo)}
+
+.prosa h2{font:600 9.4cqw/1 var(--titolo);color:var(--rosso);margin-bottom:4.5cqw}
+.prosa p+p{margin-top:2.8cqw}
+.prosa .minuto{font-size:3.7cqw;line-height:1.38;color:#5a4a34}
+.prosa a,.prosa .link{color:var(--rosso);text-underline-offset:.2em}
+.albero .foglio{justify-content:center}
+.albero a.vai{align-self:flex-start;margin-top:6cqw;background:var(--rosso);color:#fff3d2;padding:2.6cqw 5cqw;text-decoration:none}
+.albero a.vai:hover{background:#96302a}
+
+.sommario h2{font:600 9.4cqw/1 var(--titolo);color:var(--rosso);margin-bottom:3cqw}
+.sommario h3{font:italic 500 4.9cqw/1.2 var(--titolo);color:var(--seppia);margin:3cqw 0 .6cqw}
+.sommario button{display:flex;width:100%;min-height:0;padding:.55cqw 0;text-align:left;font-size:4cqw;line-height:1.3;gap:2cqw}
+.sommario button span{pointer-events:none}
+.sommario button span:first-child{flex:1}
+.sommario button:hover{color:var(--rosso)}
+
+/* ---------- finestre ---------- */
+dialog{border:0;color:var(--ink);background:var(--carta);padding:0;max-width:none;max-height:none}
+dialog::backdrop{background:#0d0a08cc}
+#indice{width:min(560px,100vw);height:100dvh;margin:0 auto 0 0;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 24px 32px}
+.testa{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:var(--carta);padding:6px 0}
+.testa h2{font:600 32px/1 var(--titolo);color:var(--rosso)}
+.testa button,#voci button:hover{color:var(--rosso)}
+#voci h3{font:italic 500 20px/1.2 var(--titolo);color:var(--seppia);margin:16px 0 2px}
+#voci button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:0;text-align:left;border-bottom:1px solid #e6dabd}
+#voci button small{color:var(--seppia);font-size:15px;flex:none}
+#lente{width:100vw;height:100dvh;background:#12100d;overflow:hidden}
+#vetro{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#vetro:active{cursor:grabbing}
+#grande{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+.comandi{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;background:var(--carta);color:var(--ink)}
+.comandi button{min-width:48px}
+.comandi button:hover{color:var(--rosso)}
+.senza{position:fixed;inset:40% 0 auto;text-align:center}
+@media (max-height:480px){.barra{position:absolute;left:0;right:0;z-index:2;flex-direction:column;align-items:flex-start;width:max-content;right:auto}.dove p{font-size:14px}.passi>button{min-height:36px}#corsa{height:18px}}
+@media (prefers-reduced-motion:reduce){#posto{transition:none}}

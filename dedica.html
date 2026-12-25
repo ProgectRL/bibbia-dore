@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scrivi la dedica · La Bibbia di Doré</title>
+<link rel="icon" href="img/icona-192.png">
+<link rel="stylesheet" href="css/stile.css">
+<style>
+html,body{overflow:auto;height:auto;background:var(--carta);color:var(--ink)}
+body{display:block;max-width:600px;margin:0 auto;padding:32px 20px 48px;font-size:18px}
+h1{font:600 44px/1 var(--titolo);color:var(--rosso);margin-bottom:12px}
+label{display:block;margin-top:20px;font-weight:600}
+input,textarea{display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#fffaf0;border:1px solid var(--riga);padding:10px 12px}
+textarea{min-height:170px;resize:vertical}
+.azioni{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.azioni>*{min-height:48px;padding:10px 20px;background:var(--rosso);color:#fff3d2;text-decoration:none}
+.azioni>*:hover{background:#96302a;color:#fff3d2}
+.azioni a{background:none;color:var(--rosso);text-decoration:underline}.azioni a:hover{background:none;color:#96302a}
+#esito{margin-top:14px;min-height:1.4em;overflow-wrap:anywhere}
+.nota{margin-top:28px;padding-top:16px;border-top:1px solid var(--riga);color:#5a4a34}
+</style>
+</head>
+<body>
+<h1>Scrivi la dedica</h1>
+<p>Le parole restano dentro il link che crei: non finiscono nel sito né su GitHub. Le legge solo chi riceve il link.</p>
+<form id="modulo">
+<label for="a">A chi</label><input id="a" maxlength="60" autocomplete="off" required>
+<label for="testo">Dedica</label><textarea id="testo" maxlength="600"></textarea>
+<label for="firma">Firma</label><input id="firma" maxlength="60" autocomplete="off">
+<div class="azioni"><button type="submit">Copia il link con la dedica</button><a id="prova" target="_blank" rel="noopener" hidden>Vedi il libro con la dedica</a></div>
+</form>
+<p id="esito" role="status"></p>
+<p class="nota">Chi apre il link trova la dedica all’inizio del libro, e il libro la ricorda su quel telefono o computer. Un link molto lungo può sembrare strano: mandalo insieme a due parole tue.</p>
+<script>
+const $ = i => document.getElementById(i);
+$("modulo").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = new TextEncoder().encode(JSON.stringify(["a", "testo", "firma"].map(i => $(i).value.trim())));
+  const link = new URL("./", location.href).href + "#per=" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  $("prova").href = link; $("prova").hidden = false;
+  try { await navigator.clipboard.writeText(link); $("esito").textContent = "Link copiato. Incollalo nel messaggio."; }
+  catch { $("esito").textContent = link; }
+});
+</script>
+</body>
+</html>

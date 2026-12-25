@@ -1,0 +1,17 @@
+{
+ "id": "./",
+ "name": "La Bibbia di Doré",
+ "short_name": "Doré",
+ "description": "Trenta incisioni di Gustave Doré dall'Antico Testamento, in un libro da sfogliare",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1d1915",
+ "theme_color": "#1d1915",
+ "icons": [
+  {"src": "img/icona-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "img/icona-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "img/icona-maschera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
