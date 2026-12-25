@@ -85,14 +85,15 @@ h1,h2,h3,p{margin:0}
 .dedica .firma{margin-top:6cqw;font:italic 500 6cqw/1.2 var(--titolo)}
 .dedica .firma.seconda{margin-top:1cqw;font-size:4.6cqw;white-space:pre-line}
 .dedica .altra{margin-top:8cqw;padding-top:7cqw;border-top:1px solid var(--riga);font-size:4.7cqw;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance}
-.dedica .disegnata{margin-top:4cqw;padding-top:4cqw;line-height:1.15}
-.disegnata p{display:flex;justify-content:center;gap:0 2.2cqw}.disegnata p+p{margin-top:3cqw}
+.dedica .disegnata{margin-top:7cqw;padding-top:2.6cqw;line-height:1.1}
+.disegnata p{display:flex;justify-content:center;gap:0 2cqw}.disegnata p+p{margin-top:1.4cqw}
 .disegnata p>span{display:flex;flex-direction:column;align-items:center}
-.disegnata svg{width:3.25cqw}
-.disegnata path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.disegnata svg{width:2.08cqw}
+.disegnata path{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .disegnata .chiuso{fill:var(--carta)}.disegnata .piena{fill:#4f7690;stroke:#4f7690;stroke-width:.6}.disegnata .vuota{fill:var(--carta);stroke:#4f7690;stroke-width:1.1}
-.disegnata .suono{margin-top:auto;padding-top:1cqw;font-size:4.1cqw}
-.disegnata small{min-height:1.2em;font-size:3.3cqw;font-style:italic;color:var(--seppia)}
+.disegnata .suono{margin-top:auto;padding-top:.2cqw;font-size:3.7cqw;line-height:1}
+.disegnata small{min-height:1.1em;font-size:3.1cqw;font-style:italic;color:var(--seppia)}
+.disegnata .autore{margin-top:1.8cqw;font:italic 500 5cqw/1.1 var(--titolo)}
 .dedica .traduzione{margin-top:3cqw;font-size:3.9cqw;font-style:italic;color:#5a4a34}
 
 .prosa h2{font:600 9.4cqw/1 var(--titolo);color:var(--rosso);margin-bottom:4.5cqw}
