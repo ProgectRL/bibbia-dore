@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Albero da Adamo</title>
+<meta name="claude:search" content="Albero genealogico della Bibbia da Adamo a Gesù, in italiano, con oltre tremila personaggi, le età riportate dal testo e i versetti. Si scorre la linea principale come un rotolo medievale, si aprono i rami, si cerca un nome e si esplora un grande rosone. Stile a inchiostro e seppia su carta.">
+<link rel="stylesheet" href="stile.css">
+</head><body>
+<header class="top"><a href="../">← Torna al libro</a>
+<div class="cerca"><label for="q">Cerca un personaggio</label><input id="q" type="search" autocomplete="off" placeholder="Rut, Mosè, Giuditta…"><div id="ris" hidden></div></div></header>
+<main>
+<section class="apre">
+ <div class="testo"><h1>Da Adamo a tutti i nomi della Bibbia</h1>
+ <p class="sotto" id="conto"></p>
+ <p>Ogni punto del rosone è una persona. Adamo sta al centro, ogni cerchio è una generazione, e il filo rosso è la linea che porta a Gesù.</p>
+ <div class="az"><button id="apri-rosone" class="pieno">Apri il rosone</button><a class="btn" href="#rotolo">Scorri il rotolo</a></div></div>
+ <canvas id="rosa" role="img" aria-label="Rosone con tutti i discendenti di Adamo; la linea rossa conduce a Gesù"></canvas>
+</section>
+<nav class="indice" aria-label="Sezioni"><a href="#rotolo">Il rotolo</a><a href="#eta">Le età</a><a href="#altri">Fuori dall'albero</a><a href="#fonti">Studi e fonti</a></nav>
+<section id="rotolo"><h2>Il rotolo</h2>
+<p class="intro">Come nei rotoli medievali, i nomi scendono in medaglioni lungo una sola linea. Accanto a ciascuno ci sono gli altri figli: il segno + apre il loro ramo, il nome apre la scheda. Il bordo tratteggiato indica chi appartiene a una stirpe senza che la Bibbia ne dica il padre.</p>
+<div id="linea"></div></section>
+<section id="eta"><h2>Le età dei patriarchi</h2>
+<p class="intro">Le vite, messe in fila dall'anno della creazione di Adamo, si sovrappongono. I numeri cambiano secondo il testo: scegli quale leggere.</p>
+<div class="scelta" role="group" aria-label="Testo biblico"><button data-t="0" aria-pressed="true">Testo ebraico</button><button data-t="1" aria-pressed="false">Settanta (greco)</button><button data-t="2" aria-pressed="false">Samaritano</button></div>
+<div id="grafico"></div><p id="nota-eta" class="intro"></p>
+<h3>Le altre età che la Bibbia riporta</h3><div id="altre-eta"></div></section>
+<section id="altri"><h2>Fuori dall'albero</h2>
+<p class="intro" id="intro-altri"></p><div id="sciolti"></div></section>
+<section id="fonti"><h2>Studi medievali e fonti</h2><div class="due"><div>
+<p>Sì, il Medioevo ha studiato a fondo questa genealogia, e la disegnava proprio così: nomi in cerchi uniti da linee.</p>
+<h3>Pietro di Poitiers</h3><p>Il <i>Compendium historiae in genealogia Christi</i>, composto a Parigi intorno al 1170–1180, riassume la storia sacra in un unico diagramma: la «linea di Cristo» scende da Adamo, e ai lati corrono giudici, re e sommi sacerdoti. Se ne conoscono più di 330 copie anteriori al 1500; circa un quinto sono rotoli. Uno di questi, inglese, del 1480 circa, è lungo 3,70 metri. A questi rotoli si ispira quello di questa pagina.</p>
+<h3>Il Grande Stemma</h3><p>Un diagramma latino più antico, con circa 540 nomi dell'Antico Testamento in cerchi. Autore e data sono ignoti; secondo lo studioso Jean-Baptiste Piggin il testo è in gran parte tardoantico. Genealogie da Adamo a Cristo si trovano in 11 dei 26 manoscritti miniati superstiti del commento di Beato di Liébana all'Apocalisse.</p>
+<h3>Le sei età del mondo</h3><p>La divisione del rotolo segue sant'Agostino: da Adamo al diluvio, ad Abramo, a Davide, all'esilio, a Cristo. Pietro di Poitiers divideva le età in modo un po' diverso.</p>
+</div><div><h3>Come leggere i legami</h3><p>Ogni legame ha il suo versetto nella scheda. Dove i libri non concordano, l'albero segue una lettura e la scheda dice l'altra. Nella Bibbia «figlio» può voler dire anche discendente, e alcuni nomi di Genesi 10 indicano popoli.</p>
+<p>Matteo e Luca danno due elenchi diversi da Davide a Giuseppe: sono affiancati, senza fonderli. Matteo conta tre volte quattordici generazioni e per questo salta alcuni re, che qui ci sono.</p>
+<p>Chi non ha una parentela scritta resta fuori dall'albero, compresi Elia e Giobbe. Le età segnate «circa» sommano l'età all'inizio del regno e gli anni di regno.</p>
+<h3>Da dove vengono i dati</h3><p>Persone e parentele: <a href="https://doi.org/10.5281/zenodo.19539956">BibleData di Brady Stephenson</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>, qui tradotte, corrette in alcuni punti e completate con i libri deuterocanonici. Nomi ed età: Bibbia CEI. Settanta secondo la traduzione di Brenton; altri manoscritti hanno numeri leggermente diversi.</p>
+<p>Sui diagrammi medievali: <a href="https://gams.uni-graz.at/o:chigc.commentary">edizione digitale del Compendium, Università di Graz</a>; <a href="https://openn.library.upenn.edu/Data/0023/html/lewis_e_202.html">il rotolo inglese del 1480 circa</a>; <a href="https://www.piggin.net/plold/greatStemma.htm">The Great Stemma</a>; <a href="https://nltaylor.net/medievalia/beatusgenealogies/index.htm">genealogie nei Beato</a>.</p></div></div></section>
+</main>
+<dialog id="scheda" aria-labelledby="s-nome"><button class="chiudi" aria-label="Chiudi la scheda">×</button><div id="s-corpo"></div></dialog>
+<dialog id="grande" aria-label="Rosone a tutto schermo"><button class="chiudi" aria-label="Chiudi il rosone">×</button><canvas id="rosa2"></canvas><div class="zoom"><button id="zp" aria-label="Ingrandisci">+</button><button id="zm" aria-label="Riduci">−</button><button id="z0">Intero</button></div><p class="aiuto">Trascina per muoverti, allarga per leggere i nomi, tocca un punto per la scheda.</p></dialog>
+<script src="dati.js"></script><script src="albero.js"></script>
+</body></html>

@@ -3,6 +3,7 @@
 const V = "bibbia-dore-1";
 const BASE = ["./", "index.html", "dedica.html", "css/stile.css", "js/libro.js", "dati/tavole.js", "dati/misure.js", "dati/albero.js", "dati/dedica.js",
   "vendor/page-flip.browser.js", "manifest.webmanifest", "img/copertina.webp", "img/icona-192.png",
+  "albero/", "albero/index.html", "albero/stile.css", "albero/albero.js", "albero/dati.js", "albero/caratteri/cormorant-garamond-latin-600-normal.woff2", "albero/caratteri/eb-garamond-latin-400-italic.woff2", "albero/caratteri/eb-garamond-latin-400-normal.woff2", "albero/caratteri/eb-garamond-latin-600-normal.woff2",
   "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-600-normal.woff2",
   "fonts/cormorant-garamond-latin-500-normal.woff2", "fonts/cormorant-garamond-latin-500-italic.woff2", "fonts/cormorant-garamond-latin-600-normal.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
@@ -12,7 +13,7 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys()
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  const fissa = /\/(img|fonts|vendor)\//.test(u.pathname);
+  const fissa = /\/(img|fonts|vendor|caratteri)\//.test(u.pathname);
   e.respondWith(caches.open(V).then(async c => {
     const salva = r => { if (r.ok && r.status === 200) c.put(e.request, r.clone()); return r; };
     const pronta = await c.match(e.request, { ignoreSearch: true });
