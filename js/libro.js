@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const $ = s => document.querySelector(s), T = window.TAVOLE, P = window.PARTI;
+const $ = s => document.querySelector(s), T = window.TAVOLE, P = window.PARTI, C = window.CAPITOLI, TESTI = window.TESTI;
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const el = (tag, cls, ...dentro) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...dentro); return e; };
 const memoria = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, via: k => { try { localStorage.removeItem(k); } catch {} } };
@@ -13,7 +13,7 @@ function leggiDedica() {
       const b = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
       const [a, testo, firma] = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
       memoria.set("dore-dedica", JSON.stringify({ a, testo, firma }));
-      memoria.via("dore-pagina");
+      memoria.via("dore-dove");
       history.replaceState(null, "", location.pathname);
       return { a, testo, firma };
     } catch { /* link rovinato: resta la dedica pubblica */ }
@@ -30,14 +30,16 @@ const aggiungi = (cls, dentro, nome, rigida) => {
   p.append(dentro); pagine.push({ el: p, nome }); return i;
 };
 const foglio = html => { const f = el("div", "foglio"); f.innerHTML = html; return f; };
-const romano = n => { let r = ""; for (const [v, s] of [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { r += s; n -= v; } return r; };
-const PRIMA = 7, paginaDi = k => PRIMA + 2 * k;
+const romano = n => { let r = ""; for (const [v, s] of [[100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { r += s; n -= v; } return r; };
+// Le pagine dispari stanno a sinistra: ogni racconto deve cominciare lì, con la tavola a fronte.
+const NA = T.filter(t => t.parte < C[1].da).length, PRIMA = [9, 75];
+const paginaDi = k => k < NA ? PRIMA[0] + 2 * k : PRIMA[1] + 2 * (k - NA);
 
 const cop = el("div", "cornice");
-cop.innerHTML = `<img src="img/copertina.webp" alt=""><h1>La Bibbia<br>di Doré</h1><p>Trenta tavole dall’Antico Testamento e dai libri deuterocanonici</p>`;
+cop.innerHTML = `<img src="img/copertina.webp" alt=""><h1>La Bibbia<br>di Doré</h1><p>Centoundici tavole dall’Antico e dal Nuovo Testamento</p>`;
 aggiungi("rigida copertina", cop, "Copertina", true);
 aggiungi("risguardo", el("div"), "Copertina");
-aggiungi("centro fronte", foglio(`<p class="sopra">Gustave Doré</p><h2>La Bibbia<br>di Doré</h2><p class="sub">Trenta tavole dall’Antico Testamento e dai libri deuterocanonici</p><p class="anno">Incisioni della Sainte Bible<br>Tours, Alfred Mame, 1866</p>`), "Frontespizio");
+aggiungi("centro fronte", foglio(`<p class="sopra">Gustave Doré</p><h2>La Bibbia<br>di Doré</h2><p class="sub">Centoundici tavole dall’Antico e dal Nuovo Testamento, con i versetti nelle lingue originali</p><p class="anno">Incisioni della Sainte Bible<br>Tours, Alfred Mame, 1866</p>`), "Frontespizio");
 
 const ded = el("div", "foglio");
 ded.append(el("p", "a", D.a || ""));
@@ -48,49 +50,98 @@ aggiungi("centro dedica", ded, "Dedica");
 aggiungi("prosa", foglio(`<h2>Prima di sfogliare</h2>
 <p>Nel 1866 Gustave Doré ha trentaquattro anni e dà alle stampe la sua Bibbia: più di duecento tavole, che entreranno nelle case di mezza Europa. Per generazioni di lettori l’Eden, il diluvio e la fossa dei leoni hanno avuto il volto che aveva dato loro lui.</p>
 <p>Doré disegnava sui blocchi di legno; altri li incidevano, riga dopo riga. I loro nomi sono negli angoli delle tavole, e qui li trovi accanto al suo.</p>
-<p>Ogni racconto ha due pagine: a sinistra la storia, a destra l’immagine. Prenditi tempo, e ingrandisci le tavole: molte cose si vedono solo da vicino.</p>
-<p>Le ultime otto vengono dai libri che la Bibbia cattolica e quella ortodossa conservano e quella ebraica no: Tobia, Giuditta, i Maccabei, le pagine greche di Ester e Daniele. Sono tra le meno conosciute, e tra le più belle.</p>`), "Prima di sfogliare");
+<p>Il libro ha due capitoli, l’Antico e il Nuovo Testamento. Ogni racconto ha due pagine: a sinistra la storia e il suo versetto, in italiano e nella lingua in cui fu scritto; a destra l’immagine. Prenditi tempo, e ingrandisci le tavole: molte cose si vedono solo da vicino.</p>
+<p>Le ultime otto tavole dell’Antico Testamento vengono dai libri che la Bibbia cattolica e quella ortodossa conservano e quella ebraica no: Tobia, Giuditta, i Maccabei, le pagine greche di Ester e Daniele. Sono tra le meno conosciute, e tra le più belle.</p>`), "Prima di sfogliare");
 
-const sommario = parti => {
-  const f = el("div", "foglio");
-  if (parti[0] === 0) f.append(el("h2", "", "Indice"));
-  for (const q of parti) {
-    f.append(el("h3", "", P[q]));
-    T.forEach((t, k) => { if (t.parte === q) { const b = el("button", "", el("span", "", t.titolo), el("span", "", romano(k + 1))); b.type = "button"; b.dataset.vai = paginaDi(k); f.append(b); } });
+/* ---------- capitoli: apertura, indice, una pagina sulla lingua, poi i racconti ---------- */
+const APERTURE = [];
+const apertura = (c, ordinale, sotto) => APERTURE.push(aggiungi("centro apertura", foglio(`<p class="ordine">Capitolo ${ordinale}</p><h2>${C[c].nome}</h2><p class="sub">${sotto}</p>`), C[c].nome));
+
+/* le voci di un capitolo, distribuite su un certo numero di pagine; un titolo di parte non resta mai in fondo da solo */
+function sommario(c, quante) {
+  const righe = [];
+  for (let q = C[c].da; q < C[c].da + C[c].parti; q++) {
+    righe.push({ e: el("h3", "", P[q]), peso: 1.7 });
+    T.forEach((t, k) => {
+      if (t.parte !== q) return;
+      const b = el("button", "", el("span", "", t.titolo), el("span", "", romano(k + 1)));
+      b.type = "button"; b.dataset.vai = paginaDi(k); righe.push({ e: b, peso: 1 });
+    });
   }
-  return f;
-};
-aggiungi("sommario", sommario([0, 1, 2]), "Indice");
-aggiungi("sommario", sommario([3, 4]), "Indice");
+  let resto = righe.reduce((s, r) => s + r.peso, 0);
+  for (let p = quante; p > 0; p--) {
+    const f = el("div", "foglio"), quota = resto / p;
+    if (p === quante) f.append(el("h2", "", "Indice"));
+    for (let s = 0; righe.length && (p === 1 || s + righe[0].peso / 2 <= quota); ) {
+      if (righe[0].peso > 1 && s + 3 > quota && p > 1) break;
+      const r = righe.shift(); f.append(r.e); s += r.peso; resto -= r.peso;
+    }
+    aggiungi("sommario", f, `Indice, ${C[c].nome}`);
+  }
+}
 
-T.forEach((t, k) => {
-  const f = el("div", "foglio"), v = el("blockquote", "", t.verso, " "), c = el("cite", "", t.cita);
-  v.append(c);
-  f.append(el("p", "capo", P[t.parte]), el("h2", "", t.titolo), el("p", "passo", t.passo), v, el("p", "testo", t.testo), el("p", "guarda", t.guarda), el("p", "numero", romano(k + 1)));
-  aggiungi("racconto", f, `${romano(k + 1)}. ${t.titolo}`);
+const LINGUE = { he: ["Ebraico", "he"], arc: ["Aramaico", "arc"], lxx: ["Greco dei Settanta", "grc"], teo: ["Greco di Teodozione", "grc"], el: ["Greco", "grc"] };
+const interlineare = (parole, lingua) => {
+  const d = el("div", "inter"), semita = lingua === "he" || lingua === "arc";
+  d.lang = LINGUE[lingua][1]; if (semita) d.dir = "rtl";
+  for (const [p, g] of parole) { const s = el("small", "", g); s.lang = "it"; s.dir = "ltr"; d.append(el("span", "", el("b", "", p), s)); }
+  return d;
+};
+
+function racconto(t, k) {
+  const f = el("div", "foglio"), v = el("blockquote", "", t.verso, " ", el("cite", "", t.cita)), o = TESTI[t.n];
+  const rif = o.rif === t.cita ? "" : `, ${o.rif}`;
+  f.append(el("p", "capo", el("span", "", P[t.parte]), el("span", "", romano(k + 1))), el("h2", "", t.titolo), el("p", "passo", t.passo), v,
+    interlineare(o.parole, o.lingua), el("p", "fonte", `${LINGUE[o.lingua][0]}${rif}.${o.nota ? " " + o.nota : ""}`), el("p", "testo", t.testo));
+  pagine[aggiungi("racconto", f, `${romano(k + 1)}. ${t.titolo}`)].k = k;
   const g = el("div", "foglio"), im = el("img"), lente = el("button", "", "Ingrandisci");
   im.alt = `${t.titolo}, incisione di Gustave Doré`; im.dataset.n = t.n; im.draggable = false;
   const [l, h] = window.MISURE[t.n]; im.width = l; im.height = h;
   lente.type = "button"; lente.dataset.lente = k;
-  g.append(im, el("div", "sotto", el("span", "", "Doré" + (t.incisore ? `, inciso da ${t.incisore}` : "")), lente));
-  aggiungi("tavola", g, `${romano(k + 1)}. ${t.titolo}`);
-});
+  g.append(im, el("div", "sotto", el("span", "", "Doré" + (t.incisore ? `, inciso da ${t.incisore}` : "")), lente), el("p", "guarda", t.guarda));
+  pagine[aggiungi("tavola", g, `${romano(k + 1)}. ${t.titolo}`)].k = k;
+}
+
+apertura(0, "primo", "Trenta tavole, dalla creazione della luce ai Maccabei");
+sommario(0, 2);
+const ebraico = foglio(`<h2>Il testo ebraico</h2>
+<p>Sotto ogni versetto trovi le parole nella lingua in cui furono scritte, e sotto ciascuna il suo significato in italiano.</p>
+<p>L’ebraico si legge <strong>da destra a sinistra</strong>: comincia dalla prima parola a destra. Un puntino segna una particella che da noi non esiste, e che annuncia l’oggetto.</p>
+<p class="dopo">Il nome di Dio, quattro lettere che per rispetto non si pronunciano, è reso qui con «il Signore». Alcune pagine di Daniele sono in aramaico.</p>
+<p>I libri deuterocanonici la Chiesa li ha ricevuti in greco, e in greco li trovi, nella versione dei Settanta.</p>
+<p>Martini traduceva dal latino della Volgata. Dove il testo antico dice altro, una nota lo segnala.</p>`);
+ebraico.querySelector(".dopo").before(interlineare(TESTI["001"].parole.slice(0, 4), "he"));
+aggiungi("prosa lingua", ebraico, "Il testo ebraico");
+T.forEach((t, k) => { if (k < NA) racconto(t, k); });
+
+apertura(1, "secondo", "Ottantuno tavole, dall’Annunciazione alla Gerusalemme nuova");
+sommario(1, 4);
+const greco = foglio(`<h2>Il testo greco</h2>
+<p>Gesù parlava aramaico, ma i Vangeli furono scritti in greco: non quello dei filosofi, quello dei porti e dei mercati, che tutti capivano da Roma ad Alessandria.</p>
+<p>Si legge da sinistra a destra, come l’italiano. L’ordine delle parole è un altro, e la traduzione lo segue: per questo suona strana, e per questo è fedele.</p>
+<p class="dopo">Tra parentesi ci sono gli articoli che il greco mette e noi no, per esempio davanti ai nomi propri: «il Gesù».</p>
+<p>Poche parole dicono molto. <em>Euanghélion</em> è la buona notizia, <em>metánoia</em> il cambiare mente, <em>ánghelos</em> chi porta un messaggio.</p>
+<p>Anche qui l’italiano è quello di Martini, dalla Volgata; le note avvertono dove il greco dice altro.</p>`);
+greco.querySelector(".dopo").before(interlineare(TESTI["185"].parole, "el"));
+aggiungi("prosa lingua", greco, "Il testo greco");
+T.forEach((t, k) => { if (k >= NA) racconto(t, k); });
 
 const ALBERO = aggiungi("prosa albero", foglio(window.ALBERO_PRONTO
   ? `<h2>Da Adamo in poi</h2><p>Dietro ogni racconto c’è una famiglia. L’albero genealogico segue le generazioni da Adamo in avanti, con le età che la Bibbia riporta, sulla traccia dei rotoli medievali che le disegnavano per insegnarle.</p><a class="vai" href="albero/">Apri l’albero genealogico</a>`
   : `<h2>Da Adamo in poi</h2><p>Dietro ogni racconto c’è una famiglia. Qui troverà posto l’albero genealogico, con le generazioni da Adamo in avanti e le età che la Bibbia riporta.</p>`), "Albero genealogico");
 
-aggiungi("prosa", foglio(`<h2>Nota</h2>
+aggiungi("prosa note", foglio(`<h2>Nota</h2>
 <p>Gustave Doré nacque a Strasburgo nel 1832 e morì a Parigi nel 1883. Illustrò Dante, Cervantes, Milton, La Fontaine, le fiabe di Perrault. Disegnava fin da bambino, da autodidatta.</p>
 <p class="minuto">Le incisioni sono di pubblico dominio. Vengono dalle scansioni raccolte da Felix Just, S.J. (catholic-resources.org) e distribuite da Nainoia Inc (AionianBible.org). Sono state raddrizzate, ritagliate e virate sul colore di questa carta; il disegno non è stato toccato.</p>
-<p class="minuto">I versetti vengono dalla Bibbia cattolica di Antonio Martini, arcivescovo di Firenze, che nel Settecento la tradusse dalla Volgata. È il testo che accompagnava queste tavole nell’edizione italiana dei Fratelli Treves (Milano, 1869-70). Sono estratti, con la numerazione della Volgata; i passi accanto ai titoli seguono invece la Bibbia CEI. I racconti sono stati scritti per questo libro.</p>
-<p class="minuto">Caratteri EB Garamond e Cormorant Garamond.</p>`), "Nota");
+<p class="minuto">I versetti in italiano vengono dalla Bibbia cattolica di Antonio Martini, arcivescovo di Firenze, che nel Settecento la tradusse dalla Volgata. È il testo che accompagnava queste tavole nell’edizione italiana dei Fratelli Treves (Milano, 1869-70). Sono estratti, con la numerazione della Volgata; i passi accanto ai titoli seguono la Bibbia CEI.</p>
+<p class="minuto">I testi antichi: per l’ebraico e l’aramaico il codice di Leningrado (Open Scriptures Hebrew Bible); per i Settanta l’edizione di H. B. Swete (First1KGreek, CC BY-SA 4.0); per il Nuovo Testamento l’edizione greca di E. Nestle, 1904. La traduzione parola per parola e i racconti sono stati scritti per questo libro.</p>
+<p class="minuto">Caratteri EB Garamond, Cormorant Garamond e David Libre.</p>`), "Nota");
 aggiungi("rigida", el("div", "cornice"), "Fine", true);
 
 /* ---------- libro ---------- */
-const ALTO = 1.46, libro = $("#libro"), posto = $("#posto"), N = pagine.length;
+const ALTO = 1.54, libro = $("#libro"), posto = $("#posto"), N = pagine.length;
 pagine.forEach(p => libro.append(p.el));
-const flip = new St.PageFlip(libro, { width: 1000, height: 1000 * ALTO, size: "stretch", minWidth: 9999, maxWidth: 10000, minHeight: 1, maxHeight: 14600,
+const flip = new St.PageFlip(libro, { width: 1000, height: 1000 * ALTO, size: "stretch", minWidth: 9999, maxWidth: 10000, minHeight: 1, maxHeight: 15400,
   showCover: true, usePortrait: true, mobileScrollSupport: false, maxShadowOpacity: .45, flippingTime: calmo ? 1 : 850, swipeDistance: 24, showPageCorners: !calmo, disableFlipByClick: true });
 
 let singola = null;
@@ -110,7 +161,7 @@ function misura() {
 misura();
 let meta = 0;
 const daHash = () => { const m = location.hash.match(/^#tavola-(\d+)$/); return m && T[m[1] - 1] ? paginaDi(m[1] - 1) : null; };
-const inizio = daHash() ?? Math.min(N - 1, +memoria.get("dore-pagina") || 0);
+const inizio = daHash() ?? Math.min(N - 1, +memoria.get("dore-dove") || 0);
 flip.loadFromHTML(pagine.map(p => p.el));
 const mano = flip.getFlipController(), lascia = mano.stopMove.bind(mano);
 mano.stopMove = () => {
@@ -123,7 +174,7 @@ if (inizio) flip.turnToPage(inizio);
 
 // Il tratteggio è fittissimo: si carica la misura più vicina ai punti reali dello schermo, per non creare effetti ottici
 const punti = posto.clientWidth / (singola ? 1 : 2) * .86 * devicePixelRatio;
-const lato = [460, 640, 860, 1150].find(l => l >= punti * .93) || 1150;
+const lato = [460, 640, 860, 1150].find(l => l >= punti * .88) || 1150;
 const tavola = n => `img/tavole/${lato}/${n}.webp`;
 const corsa = $("#corsa"); corsa.max = N - 1;
 const carica = i => { for (let k = i - 3; k <= i + 5; k++) { const im = pagine[k]?.el.querySelector("img[data-n]"); if (im) { im.src = tavola(im.dataset.n); delete im.dataset.n; } } };
@@ -136,8 +187,8 @@ function stato() {
   $("#b-dopo").disabled = i >= N - 1;
   // libro chiuso: la copertina sta al centro invece che a destra (o a sinistra, sul retro)
   posto.style.transform = singola ? "" : i === 0 ? "translateX(-25%)" : i >= N - 1 ? "translateX(25%)" : "";
-  memoria.set("dore-pagina", i);
-  const k = (i - PRIMA) >> 1, h = i >= PRIMA && T[k] ? `#tavola-${k + 1}` : " ";
+  memoria.set("dore-dove", i);
+  const k = pagine[i].k, h = k >= 0 ? `#tavola-${k + 1}` : " ";
   history.replaceState(null, "", h === " " ? location.pathname : h);
 }
 flip.on("flip", stato);
@@ -167,7 +218,10 @@ pagine[0].el.addEventListener("click", dopo);
 const indice = $("#indice"), voci = $("#voci");
 const voce = (nome, nota, i) => { const b = el("button", "", el("span", "", nome), el("small", "", nota)); b.type = "button"; b.dataset.vai = i; return b; };
 voci.append(voce("Dedica", "", 3), voce("Prima di sfogliare", "", 4));
-P.forEach((n, q) => { voci.append(el("h3", "", n)); T.forEach((t, k) => { if (t.parte === q) voci.append(voce(t.titolo, t.passo, paginaDi(k))); }); });
+C.forEach((c, i) => {
+  const titolo = voce(c.nome, "", APERTURE[i]); titolo.className = "capitolo"; voci.append(titolo);
+  P.slice(c.da, c.da + c.parti).forEach((n, q) => { voci.append(el("h3", "", n)); T.forEach((t, k) => { if (t.parte === c.da + q) voci.append(voce(t.titolo, t.passo, paginaDi(k))); }); });
+});
 voci.append(el("h3", "", "In fondo al libro"), voce("Albero genealogico", "", ALBERO), voce("Nota", "", ALBERO + 1));
 $("#b-indice").onclick = () => indice.showModal();
 document.addEventListener("click", e => {
@@ -229,6 +283,6 @@ document.addEventListener("fullscreenchange", () => { bs.textContent = document.
 if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", async () => {
   await navigator.serviceWorker.register("sw.js");
   const sw = (await navigator.serviceWorker.ready).active;
-  if (!navigator.connection?.saveData) setTimeout(() => sw.postMessage(T.map(t => tavola(t.n))), 4000);
+  if (!navigator.connection?.saveData && navigator.connection?.type !== "cellular") setTimeout(() => sw.postMessage(T.map(t => tavola(t.n))), 4000);
 });
 })();

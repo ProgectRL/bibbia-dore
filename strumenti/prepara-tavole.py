@@ -5,7 +5,8 @@ ritagliate sulla sola incisione, virate sul colore della carta del libro e salva
   img/tavole/LATO/NNN.webp   per la pagina, in quattro larghezze
   img/grandi/NNN.webp        a piena risoluzione, per l'ingrandimento
 
-Uso:  python strumenti/prepara-tavole.py CARTELLA_DELLE_SCANSIONI
+Uso:  python strumenti/prepara-tavole.py CARTELLA_DELLE_SCANSIONI [NNN ...]
+Con uno o più numeri prepara soltanto quelle tavole.
 Scansioni: https://github.com/Nainoia-Inc/AionianBible_GustaveDore_LaGrandeBibledeTours
 """
 import re
@@ -28,7 +29,7 @@ RIFILO = {
     "010": (0, 12, 0, 0), "012": (0, 0, 7, 30), "016": (0, 0, 0, 5), "021": (9, 5, 21, 11), "024": (0, 0, 0, 11),
     "028": (9, 11, 0, 0), "031": (0, 3, 9, 4), "037": (21, 4, 0, 0), "041": (0, 3, 6, 0), "048": (0, 0, 7, 0),
     "071": (0, 0, 7, 9), "075": (0, 0, 5, 9), "102": (9, 7, 9, 0), "118": (0, 0, 10, 4), "125": (0, 0, 0, 12),
-    "144": (6, 0, 0, 0), "154": (11, 5, 8, 12),
+    "144": (6, 0, 0, 0), "154": (11, 5, 8, 12), "223": (26, 4, 34, 30), "240": (14, 0, 14, 10),
 }
 
 
@@ -67,7 +68,7 @@ def ritaglia(im, n):
     f = primo(righe, range(b - 1, b - alto // 10, -1))
     im = im.crop((s + 11, t + 9, d - 11, f - 4))
     im = rifila(im)
-    su, giu, sx, dx = RIFILO.get(n, (0, 0, 0, 0))
+    su, giu, sx, dx = RIFILO.get(n, (6, 0, 8, 8) if n > "160" else (0, 0, 0, 0))
     return im.crop((sx, su, im.width - dx, im.height - giu))
 
 
@@ -93,14 +94,18 @@ def vira(im):
     return Image.fromarray(tab[np.asarray(im)])
 
 
+def numero(percorso):
+    return re.search(r"-(\d{3})-", percorso.name)[1]
+
+
 def prepara(percorso):
-    n = re.search(r"OT-(\d+)", percorso.name)[1]
+    n = numero(percorso)
     im = ritaglia(Image.open(percorso).convert("L"), n)
     grande = vira(im)
-    grande.save(RADICE / f"img/grandi/{n}.webp", quality=62, method=4)
+    grande.save(RADICE / f"img/grandi/{n}.webp", quality=52, method=4)
     for lato in LATI:
         piccola = vira(im.resize((lato, round(im.height * lato / im.width)), Image.LANCZOS))
-        piccola.save(RADICE / f"img/tavole/{lato}/{n}.webp", quality=60 if lato > 900 else 72, method=4)
+        piccola.save(RADICE / f"img/tavole/{lato}/{n}.webp", quality=55 if lato > 900 else 70, method=4)
     return n, grande.size
 
 
@@ -109,12 +114,18 @@ if __name__ == "__main__":
     scelte = set(re.findall(r'\{ n: "(\d+)"', testo))
     for d in ("grandi", *(f"tavole/{lato}" for lato in LATI)):
         (RADICE / "img" / d).mkdir(parents=True, exist_ok=True)
-    file = [p for p in sorted(Path(sys.argv[1]).glob("*-OT-*.jpg")) if re.search(r"OT-(\d+)", p.name)[1] in scelte]
+    file = [p for p in sorted(Path(sys.argv[1]).glob("*T-*.jpg")) if re.search(r"-\d{3}-", p.name) and numero(p) in scelte]
     assert len(file) == len(scelte), "mancano delle scansioni"
+    if sys.argv[2:]:
+        file = [p for p in file if numero(p) in sys.argv[2:]]
+    misure = {}
+    if (RADICE / "dati/misure.js").exists():
+        fatte = re.findall(r'"(\d+)": \[(\d+), (\d+)\]', (RADICE / "dati/misure.js").read_text(encoding="utf-8"))
+        misure = {n: (l, h) for n, l, h in fatte if n in scelte}
     with ProcessPoolExecutor() as ex:
-        misure = dict(ex.map(prepara, file))
-    righe = ",\n".join(f'  "{n}": [{l}, {h}]' for n, (l, h) in misure.items())
+        misure.update(ex.map(prepara, file))
+    righe = ",\n".join(f'  "{n}": [{l}, {h}]' for n, (l, h) in sorted(misure.items()))
     (RADICE / "dati/misure.js").write_text(
         "// Larghezza e altezza delle tavole a piena risoluzione. Scritto da strumenti/prepara-tavole.py.\n"
         f"window.MISURE = {{\n{righe}\n}};\n", encoding="utf-8")
-    print(len(misure), "tavole pronte")
+    print(len(file), "tavole pronte")

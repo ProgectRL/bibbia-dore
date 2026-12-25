@@ -27,5 +27,5 @@ d.line((680, 0, 680, 630), fill=ORO, width=6)
 import sys
 car = sys.argv[1]  # un file .ttf di Cormorant Garamond
 d.multiline_text((64, 150), "La Bibbia\ndi Doré", font=ImageFont.truetype(car, 132), fill=(227, 194, 124), spacing=2)
-d.multiline_text((68, 446), "Trenta tavole\nda sfogliare", font=ImageFont.truetype(car, 44), fill=(220, 192, 138), spacing=6)
+d.multiline_text((68, 446), "Centoundici tavole\nda sfogliare", font=ImageFont.truetype(car, 44), fill=(220, 192, 138), spacing=6)
 og.save(R / "img/anteprima.jpg", quality=86)
