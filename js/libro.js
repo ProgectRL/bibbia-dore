@@ -11,11 +11,11 @@ function leggiDedica() {
   if (m) {
     try {
       const b = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
-      const [a, testo, firma] = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
-      memoria.set("dore-dedica", JSON.stringify({ a, testo, firma }));
+      const [a, testo, firma, altra, traduzione] = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+      memoria.set("dore-dedica", JSON.stringify({ a, testo, firma, altra, traduzione }));
       memoria.via("dore-dove");
       history.replaceState(null, "", location.pathname);
-      return { a, testo, firma };
+      return { a, testo, firma, altra, traduzione };
     } catch { /* link rovinato: resta la dedica pubblica */ }
   }
   try { return JSON.parse(memoria.get("dore-dedica")) || window.DEDICA; } catch { return window.DEDICA; }
@@ -44,7 +44,18 @@ aggiungi("centro fronte", foglio(`<p class="sopra">Gustave Doré</p><h2>La Bibbi
 const ded = el("div", "foglio");
 ded.append(el("p", "a", D.a || ""));
 if (D.testo) ded.append(el("p", "parole" + (D.testo.length > 330 ? " lunghe" : ""), D.testo));
-if (D.firma) ded.append(el("p", "firma", D.firma));
+if (D.firma) {
+  const [prima, ...altre] = D.firma.split("\n");
+  ded.append(el("p", "firma", prima));
+  if (altre.length) ded.append(el("p", "firma seconda", altre.join("\n")));
+}
+// Seconda dedica, in un'altra lingua, con la sua traduzione.
+if (D.altra) {
+  const s = el("div", "altra");
+  s.append(el("p", "", D.altra));
+  if (D.traduzione) s.append(el("p", "traduzione", D.traduzione));
+  ded.append(s);
+}
 aggiungi("centro dedica", ded, "Dedica");
 
 aggiungi("prosa", foglio(`<h2>Prima di sfogliare</h2>

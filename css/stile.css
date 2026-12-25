@@ -83,6 +83,9 @@ h1,h2,h3,p{margin:0}
 .dedica .parole{margin-top:6cqw;font-size:5cqw;line-height:1.45;white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
 .dedica .parole.lunghe{font-size:4.1cqw}
 .dedica .firma{margin-top:6cqw;font:italic 500 6cqw/1.2 var(--titolo)}
+.dedica .firma.seconda{margin-top:1cqw;font-size:4.6cqw;white-space:pre-line}
+.dedica .altra{margin-top:8cqw;padding-top:7cqw;border-top:1px solid var(--riga);font-size:4.7cqw;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance}
+.dedica .traduzione{margin-top:3cqw;font-size:3.9cqw;font-style:italic;color:#5a4a34}
 
 .prosa h2{font:600 9.4cqw/1 var(--titolo);color:var(--rosso);margin-bottom:4.5cqw}
 .prosa p+p{margin-top:2.8cqw}

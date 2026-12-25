@@ -14,6 +14,7 @@ h1{font:600 44px/1 var(--titolo);color:var(--rosso);margin-bottom:12px}
 label{display:block;margin-top:20px;font-weight:600}
 input,textarea{display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#fffaf0;border:1px solid var(--riga);padding:10px 12px}
 textarea{min-height:170px;resize:vertical}
+textarea.basso{min-height:84px}
 .azioni{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .azioni>*{min-height:48px;padding:10px 20px;background:var(--rosso);color:#fff3d2;text-decoration:none}
 .azioni>*:hover{background:#96302a;color:#fff3d2}
@@ -28,7 +29,9 @@ textarea{min-height:170px;resize:vertical}
 <form id="modulo">
 <label for="a">A chi</label><input id="a" maxlength="60" autocomplete="off" required>
 <label for="testo">Dedica</label><textarea id="testo" maxlength="600"></textarea>
-<label for="firma">Firma</label><input id="firma" maxlength="60" autocomplete="off">
+<label for="firma">Firma, anche su più righe</label><textarea id="firma" class="basso" maxlength="120"></textarea>
+<label for="altra">Seconda dedica in un’altra lingua, se vuoi</label><textarea id="altra" class="basso" maxlength="300"></textarea>
+<label for="traduzione">La sua traduzione</label><textarea id="traduzione" class="basso" maxlength="300"></textarea>
 <div class="azioni"><button type="submit">Copia il link con la dedica</button><a id="prova" target="_blank" rel="noopener" hidden>Vedi il libro con la dedica</a></div>
 </form>
 <p id="esito" role="status"></p>
@@ -37,7 +40,7 @@ textarea{min-height:170px;resize:vertical}
 const $ = i => document.getElementById(i);
 $("modulo").addEventListener("submit", async e => {
   e.preventDefault();
-  const b = new TextEncoder().encode(JSON.stringify(["a", "testo", "firma"].map(i => $(i).value.trim())));
+  const b = new TextEncoder().encode(JSON.stringify(["a", "testo", "firma", "altra", "traduzione"].map(i => $(i).value.trim())));
   const link = new URL("./", location.href).href + "#per=" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   $("prova").href = link; $("prova").hidden = false;
   try { await navigator.clipboard.writeText(link); $("esito").textContent = "Link copiato. Incollalo nel messaggio."; }
