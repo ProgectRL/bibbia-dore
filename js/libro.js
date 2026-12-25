@@ -41,6 +41,22 @@ aggiungi("rigida copertina", cop, "Copertina", true);
 aggiungi("risguardo", el("div"), "Copertina");
 aggiungi("centro fronte", foglio(`<p class="sopra">Gustave Doré</p><h2>La Bibbia<br>di Doré</h2><p class="sub">Centoundici tavole dall’Antico e dal Nuovo Testamento, con i versetti nelle lingue originali</p><p class="anno">Incisioni della Sainte Bible<br>Tours, Alfred Mame, 1866</p>`), "Frontespizio");
 
+// segni: per ogni lettera una lista di tratti [tipo, dato]. Tipo 0 linea, 1 forma chiusa (dato = path);
+// 2 goccia piena, 3 goccia vuota (dato = posizione orizzontale). righe: parole [testo, glossa, "sil.la.be"].
+function dedicaDisegnata({ segni, righe }) {
+  const NS = "http://www.w3.org/2000/svg", passo = 28;
+  const tratto = (g, cls, d, x, y) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", cls); p.setAttribute("d", d); p.setAttribute("transform", `translate(${x} ${y})`); g.append(p); };
+  const parola = ([testo, glossa, sillabe]) => {
+    const celle = sillabe.split("."), alt = passo * celle.length + 4, svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `-13 0 26 ${alt}`); svg.setAttribute("aria-hidden", "true"); svg.style.height = `${(alt * .125).toFixed(2)}cqw`;
+    tratto(svg, "", `M0 1V${alt - 1}`, 0, 0);
+    celle.forEach((c, i) => { for (const l of c) for (const [tipo, dato] of segni[l] || [])
+      tipo < 2 ? tratto(svg, tipo ? "chiuso" : "", dato, 0, passo * i + 11)
+        : tratto(svg, tipo == 2 ? "piena" : "vuota", "M0-4.4C1-2 2.7-.6 2.7 1A2.7 2.7 0 0 1-2.7 1C-2.7-.6-1-2 0-4.4Z", dato, passo * i + 24.5); });
+    return el("span", "", svg, el("span", "suono", testo), el("small", "", glossa));
+  };
+  return el("div", "altra disegnata", ...righe.map(r => el("p", "", ...r.map(parola))));
+}
 const ded = el("div", "foglio");
 ded.append(el("p", "a", D.a || ""));
 if (D.testo) ded.append(el("p", "parole" + (D.testo.length > 330 ? " lunghe" : ""), D.testo));
@@ -49,8 +65,10 @@ if (D.firma) {
   ded.append(el("p", "firma", prima));
   if (altre.length) ded.append(el("p", "firma seconda", altre.join("\n")));
 }
-// Seconda dedica, in un'altra lingua, con la sua traduzione.
-if (D.altra) {
+// Seconda dedica, in un'altra lingua. Può essere un testo con la traduzione, oppure
+// { segni, righe }: parole con la glossa sotto e una scrittura disegnata, descritta nel link stesso.
+if (D.altra?.righe) ded.append(dedicaDisegnata(D.altra));
+else if (D.altra) {
   const s = el("div", "altra");
   s.append(el("p", "", D.altra));
   if (D.traduzione) s.append(el("p", "traduzione", D.traduzione));
