@@ -36,7 +36,7 @@ const NA = T.filter(t => t.parte < C[1].da).length, PRIMA = [9, 75];
 const paginaDi = k => k < NA ? PRIMA[0] + 2 * k : PRIMA[1] + 2 * (k - NA);
 
 const cop = el("div", "cornice");
-cop.innerHTML = `<img src="img/copertina.webp" alt=""><h1>La Bibbia<br>di Doré</h1><p>Centoundici tavole dall’Antico e dal Nuovo Testamento</p>`;
+cop.innerHTML = `<img src="img/copertina-luce.webp" alt=""><h1>La Bibbia<br>di Doré</h1><p>Centoundici tavole dall’Antico e dal Nuovo Testamento</p>`;
 aggiungi("rigida copertina", cop, "Copertina", true);
 aggiungi("risguardo", el("div"), "Copertina");
 aggiungi("centro fronte", foglio(`<p class="sopra">Gustave Doré</p><h2>La Bibbia<br>di Doré</h2><p class="sub">Centoundici tavole dall’Antico e dal Nuovo Testamento, con i versetti nelle lingue originali</p><p class="anno">Incisioni della Sainte Bible<br>Tours, Alfred Mame, 1866</p>`), "Frontespizio");

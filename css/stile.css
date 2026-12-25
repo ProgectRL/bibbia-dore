@@ -67,12 +67,12 @@ h1,h2,h3,p{margin:0}
 .tavola .sotto button{color:var(--rosso);padding:0;text-decoration:underline;text-decoration-color:var(--riga);text-underline-offset:.25em;flex:none}
 .tavola .sotto button:hover{text-decoration-color:currentColor}
 
-.rigida{background:#4a1613;color:var(--oro);box-shadow:inset 0 0 14cqw #1c050599}
+.rigida{--oro:#f2c868;background:#a3241f;color:var(--oro);box-shadow:inset 0 0 12cqw #5a0d0a80}
 .rigida .cornice{position:absolute;inset:4.5cqw;border:.5cqw solid var(--oro);outline:.2cqw solid var(--oro);outline-offset:-1.7cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9cqw 8cqw}
 .copertina img{width:57cqw;aspect-ratio:1/1.12;object-fit:cover;object-position:60% 12%;border:.5cqw solid var(--oro);margin-bottom:6.5cqw}
-.copertina h1{font:600 13.6cqw/.92 var(--titolo);color:#e3c27c}
-.copertina p{font:italic 500 5cqw/1.2 var(--titolo);margin-top:3.6cqw;color:#dcc08a}
-.risguardo{background:#5b211c}
+.copertina h1{font:600 13.6cqw/.92 var(--titolo);color:#ffd982}
+.copertina p{font:italic 500 5cqw/1.2 var(--titolo);margin-top:3.6cqw;color:#ffe8b8}
+.risguardo{background:#8c2a22}
 .risguardo.dx::after,.risguardo.sx::after{opacity:.9}
 
 .tavola .guarda{width:100%;font-size:3.85cqw;line-height:1.3;color:#5a4a34;font-style:italic;text-wrap:pretty}
