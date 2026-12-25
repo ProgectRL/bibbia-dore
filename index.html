@@ -25,6 +25,7 @@
 <body>
 <header class="barra">
   <button id="b-indice" type="button" aria-haspopup="dialog">Indice</button>
+  <button class="tinta" type="button" role="switch" aria-checked="false" aria-label="Tavole a colori"><span>B/N</span><i></i><span>Colori</span></button>
   <button id="b-schermo" type="button">Schermo intero</button>
 </header>
 <main id="scena" aria-label="Libro da sfogliare"><div id="posto"><div id="libro"></div></div></main>
@@ -41,7 +42,7 @@
 
 <dialog id="lente" aria-label="Tavola ingrandita">
   <div id="vetro"><img id="grande" alt="" draggable="false"></div>
-  <div class="comandi"><button type="button" id="meno" aria-label="Riduci">−</button><button type="button" id="piu" aria-label="Ingrandisci">+</button><button type="button" data-chiudi>Chiudi</button></div>
+  <div class="comandi"><button class="tinta" type="button" role="switch" aria-checked="false" aria-label="Tavole a colori"><span>B/N</span><i></i><span>Colori</span></button><button type="button" id="meno" aria-label="Riduci">−</button><button type="button" id="piu" aria-label="Ingrandisci">+</button><button type="button" data-chiudi>Chiudi</button></div>
 </dialog>
 <noscript><p class="senza">Per sfogliare il libro serve JavaScript attivo.</p></noscript>
 <script src="vendor/page-flip.browser.js"></script>

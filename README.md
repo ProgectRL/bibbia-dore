@@ -4,7 +4,7 @@ Centoundici incisioni di Gustave Doré in un libro da sfogliare su telefono e co
 
 **Apri il libro:** https://progectrl.github.io/bibbia-dore/
 
-Si sfoglia trascinando gli angoli, con le frecce o dall'indice. Dopo la prima apertura funziona anche senza rete.
+Si sfoglia trascinando gli angoli, con le frecce o dall'indice. Dopo la prima apertura funziona anche senza rete. Il tasto in alto passa dalle incisioni originali (B/N) alla versione a colori; le tavole a colori si scaricano solo quando si guardano.
 
 ## La dedica
 
@@ -25,6 +25,7 @@ La cartella `albero/` contiene l'albero da Adamo in avanti, con le età riportat
 ## Fonti e licenze
 
 - **Incisioni:** Gustave Doré, *La Sainte Bible*, Tours, Alfred Mame, 1866. Pubblico dominio. Scansioni raccolte da Felix Just, S.J. (https://catholic-resources.org/Art/Dore.htm) e distribuite da [Nainoia Inc](https://github.com/Nainoia-Inc/AionianBible_GustaveDore_LaGrandeBibledeTours) con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Derived from AionianBible.org by Nainoia Inc. Modifiche: raddrizzate, ritagliate, virate sul colore della carta, ridimensionate.
+- **Versione a colori** (`img/colori/`): velature aggiunte per questo libro sotto il tratto delle incisioni, con colori scelti tavola per tavola. È un'interpretazione moderna, non opera di Doré. Le sagome sono state ricavate con [MobileSAM](https://github.com/ChaoningZhang/MobileSAM), Apache 2.0.
 - **Nomi degli incisori:** letti dalle firme sulle tavole. Quella del Giudizio di Salomone non è stata decifrata con certezza.
 - **Versetti:** Bibbia di Antonio Martini, traduzione cattolica dalla Volgata (1769-1781), pubblico dominio. Estratti dal testo digitale presente in [DeFide](https://github.com/tristinbaker/DeFide) e confrontati con quello di [LaParola](https://github.com/LPN6/LaParola). Numerazione della Volgata; i passi accanto ai titoli seguono la Bibbia CEI.
 - **Ebraico e aramaico:** codice di Leningrado, dal [Westminster Leningrad Codex](https://github.com/openscriptures/morphhb) di Open Scriptures Hebrew Bible, pubblico dominio (il corredo morfologico, qui non usato, è CC BY 4.0). Tolti gli accenti di cantillazione; dove il testo si legge diversamente da come è scritto si dà la lettura.

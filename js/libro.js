@@ -81,7 +81,7 @@ aggiungi("centro dedica", ded, "Dedica");
 aggiungi("prosa", foglio(`<h2>Prima di sfogliare</h2>
 <p>Nel 1866 Gustave Doré ha trentaquattro anni e dà alle stampe la sua Bibbia: più di duecento tavole, che entreranno nelle case di mezza Europa. Per generazioni di lettori l’Eden, il diluvio e la fossa dei leoni hanno avuto il volto che aveva dato loro lui.</p>
 <p>Doré disegnava sui blocchi di legno; altri li incidevano, riga dopo riga. I loro nomi sono negli angoli delle tavole, e qui li trovi accanto al suo.</p>
-<p>Il libro ha due capitoli, l’Antico e il Nuovo Testamento. Ogni racconto ha due pagine: a sinistra la storia e il suo versetto, in italiano e nella lingua in cui fu scritto; a destra l’immagine. Prenditi tempo, e ingrandisci le tavole: molte cose si vedono solo da vicino.</p>
+<p>Il libro ha due capitoli, l’Antico e il Nuovo Testamento. Ogni racconto ha due pagine: a sinistra la storia e il suo versetto, in italiano e nella lingua in cui fu scritto; a destra l’immagine. Prenditi tempo, e ingrandisci le tavole: molte cose si vedono solo da vicino. In alto puoi passare dal bianco e nero ai colori.</p>
 <p>Le ultime otto tavole dell’Antico Testamento vengono dai libri che la Bibbia cattolica e quella ortodossa conservano e quella ebraica no: Tobia, Giuditta, i Maccabei, le pagine greche di Ester e Daniele. Sono tra le meno conosciute, e tra le più belle.</p>`), "Prima di sfogliare");
 
 /* ---------- capitoli: apertura, indice, una pagina sulla lingua, poi i racconti ---------- */
@@ -162,8 +162,9 @@ const ALBERO = aggiungi("prosa albero", foglio(window.ALBERO_PRONTO
   : `<h2>Da Adamo in poi</h2><p>Dietro ogni racconto c’è una famiglia. Qui troverà posto l’albero genealogico, con le generazioni da Adamo in avanti e le età che la Bibbia riporta.</p>`), "Albero genealogico");
 
 aggiungi("prosa note", foglio(`<h2>Nota</h2>
-<p>Gustave Doré nacque a Strasburgo nel 1832 e morì a Parigi nel 1883. Illustrò Dante, Cervantes, Milton, La Fontaine, le fiabe di Perrault. Disegnava fin da bambino, da autodidatta.</p>
+<p>Gustave Doré nacque a Strasburgo nel 1832 e morì a Parigi nel 1883. Illustrò Dante, Cervantes, Milton, La Fontaine, le fiabe di Perrault.</p>
 <p class="minuto">Le incisioni sono di pubblico dominio. Vengono dalle scansioni raccolte da Felix Just, S.J. (catholic-resources.org) e distribuite da Nainoia Inc (AionianBible.org). Sono state raddrizzate, ritagliate e virate sul colore di questa carta; il disegno non è stato toccato.</p>
+<p class="minuto">La versione a colori è di oggi: velature aggiunte sotto il tratto, come nelle stampe acquerellate a mano.</p>
 <p class="minuto">I versetti in italiano vengono dalla Bibbia cattolica di Antonio Martini, arcivescovo di Firenze, che nel Settecento la tradusse dalla Volgata. È il testo che accompagnava queste tavole nell’edizione italiana dei Fratelli Treves (Milano, 1869-70). Sono estratti, con la numerazione della Volgata; i passi accanto ai titoli seguono la Bibbia CEI.</p>
 <p class="minuto">I testi antichi: per l’ebraico e l’aramaico il codice di Leningrado (Open Scriptures Hebrew Bible); per i Settanta l’edizione di H. B. Swete (First1KGreek, CC BY-SA 4.0); per il Nuovo Testamento l’edizione greca di E. Nestle, 1904. La traduzione parola per parola e i racconti sono stati scritti per questo libro.</p>
 <p class="minuto">Caratteri EB Garamond, Cormorant Garamond e David Libre.</p>`), "Nota");
@@ -206,9 +207,22 @@ if (inizio) flip.turnToPage(inizio);
 // Il tratteggio è fittissimo: si carica la misura più vicina ai punti reali dello schermo, per non creare effetti ottici
 const punti = posto.clientWidth / (singola ? 1 : 2) * .86 * devicePixelRatio;
 const lato = [460, 640, 860, 1150].find(l => l >= punti * .88) || 1150;
-const tavola = n => `img/tavole/${lato}/${n}.webp`;
+let colori = false; // il libro si apre sempre con le incisioni originali
+const tavola = (n, c = colori) => `img/${c ? "colori" : "tavole"}/${lato}/${n}.webp`;
 const corsa = $("#corsa"); corsa.max = N - 1;
-const carica = i => { for (let k = i - 3; k <= i + 5; k++) { const im = pagine[k]?.el.querySelector("img[data-n]"); if (im) { im.src = tavola(im.dataset.n); delete im.dataset.n; } } };
+// Le tavole a colori si scaricano solo quando servono. Finché non arrivano, o senza rete, resta l'originale.
+const mostra = im => {
+  const via = tavola(im.dataset.n);
+  if (im.dataset.via === via) return;
+  im.dataset.via = via;
+  if (!colori) { im.src = via; return; }
+  const nuova = new Image(); nuova.src = via;
+  nuova.decode().then(() => { if (im.dataset.via === via) im.src = via; }, () => {
+    if (im.dataset.via !== via) return;
+    delete im.dataset.via; if (!im.getAttribute("src")) im.src = tavola(im.dataset.n, false);
+  });
+};
+const carica = i => { for (let k = i - 3; k <= i + 5; k++) { const im = pagine[k]?.el.querySelector("img[data-n]"); if (im) mostra(im); } };
 function stato() {
   const i = flip.getCurrentPageIndex();
   meta = i; carica(i);
@@ -273,17 +287,18 @@ const posa = () => {
   y = fh <= h ? (h - fh) / 2 : Math.min(0, Math.max(h - fh, y));
   img.style.transform = `translate(${x}px,${y}px) scale(${z})`;
   // da lontano basta la tavola della pagina; la piena risoluzione arriva quando serve
-  const via = z * devicePixelRatio > .55 ? `img/grandi/${quale}.webp` : tavola(quale);
+  const via = z * devicePixelRatio > .55 ? `img/${colori ? "colori/" : ""}grandi/${quale}.webp` : tavola(quale);
   if (img.getAttribute("src") !== via) img.src = via;
 };
 const zoom = (f, cx, cy) => { const n = Math.min(Math.max(z * f, minimo), Math.max(2, minimo * 6)); x = cx - (cx - x) * n / z; y = cy - (cy - y) * n / z; z = n; posa(); };
 const adatta = () => { minimo = Math.min(vetro.clientWidth / L, vetro.clientHeight / A); z = minimo; posa(); };
+// sotto la tavola ingrandita sta quella della pagina, finché la piena risoluzione non è arrivata
+const sotto = () => { img.style.background = `url(${tavola(quale)}) 0 0/100% 100%, url(${tavola(quale, false)}) 0 0/100% 100%`; };
 function apri(k) {
   const t = T[k]; [L, A] = window.MISURE[t.n];
   img.style.width = L + "px"; img.style.height = A + "px";
-  img.style.background = `url(${tavola(t.n)}) 0 0/100% 100%`;
   img.alt = `${t.titolo}, incisione di Gustave Doré`;
-  quale = t.n;
+  quale = t.n; sotto();
   lente.showModal(); adatta();
 }
 lente.addEventListener("close", () => { img.removeAttribute("src"); dita.clear(); });
@@ -305,6 +320,15 @@ vetro.addEventListener("pointermove", e => {
   dita.set(e.pointerId, n);
 });
 for (const n of ["pointerup", "pointercancel"]) vetro.addEventListener(n, e => dita.delete(e.pointerId));
+
+/* ---------- bianco e nero o colori ---------- */
+const tinte = document.querySelectorAll(".tinta");
+tinte.forEach(b => b.addEventListener("click", () => {
+  colori = !colori;
+  tinte.forEach(t => t.setAttribute("aria-checked", colori));
+  carica(flip.getCurrentPageIndex());
+  if (lente.open) { img.removeAttribute("src"); sotto(); posa(); }
+}));
 
 /* ---------- schermo intero, uso senza rete ---------- */
 const bs = $("#b-schermo");

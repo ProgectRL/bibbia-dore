@@ -20,10 +20,16 @@ button:hover{color:#fff}
 h1,h2,h3,p{margin:0}
 
 .barra{display:flex;justify-content:space-between;padding:0 6px}
-#scena{display:grid;place-items:center;min-height:0;overflow:hidden}
+.tinta{display:flex;align-items:center;gap:8px}
+.tinta span{opacity:.6}.tinta[aria-checked=false] span:first-child,.tinta[aria-checked=true] span:last-child{opacity:1;text-decoration:underline;text-underline-offset:.3em}
+.tinta i{width:34px;height:18px;border:1px solid currentColor;border-radius:9px;position:relative;flex:none}
+.tinta i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:currentColor;transition:left .2s}
+.tinta[aria-checked=true] i{background:linear-gradient(90deg,#5f86a8,#c99a4b,#a8383a)}.tinta[aria-checked=true] i::after{left:18px;background:#fff}
+@media (prefers-reduced-motion:reduce){.tinta i::after{transition:none}}
+#scena{grid-row:2;display:grid;place-items:center;min-height:0;overflow:hidden}
 #posto{transition:transform .8s cubic-bezier(.3,.1,.2,1)}
 #libro{min-width:0!important;min-height:0!important;touch-action:pan-y pinch-zoom}
-.passi{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px 4px}
+.passi{grid-row:3;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px 4px}
 .passi>button{font-size:34px;line-height:1;width:56px}
 .passi>button:disabled{opacity:.25;cursor:default}
 .dove{width:min(440px,60vw);text-align:center}
