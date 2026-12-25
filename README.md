@@ -25,7 +25,8 @@ La cartella `albero/` contiene l'albero da Adamo in avanti, con le età riportat
 
 - **Incisioni:** Gustave Doré, *La Sainte Bible*, Tours, Alfred Mame, 1866. Pubblico dominio. Scansioni raccolte da Felix Just, S.J. (https://catholic-resources.org/Art/Dore.htm) e distribuite da [Nainoia Inc](https://github.com/Nainoia-Inc/AionianBible_GustaveDore_LaGrandeBibledeTours) con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Derived from AionianBible.org by Nainoia Inc. Modifiche: raddrizzate, ritagliate, virate sul colore della carta, ridimensionate.
 - **Nomi degli incisori:** letti dalle firme sulle tavole. Quella del Giudizio di Salomone non è stata decifrata con certezza.
-- **Testi e versetti:** scritti e resi in italiano per questo libro, con la numerazione della Bibbia CEI. Non sono il testo CEI.
+- **Versetti:** Bibbia di Antonio Martini, traduzione cattolica dalla Volgata (1769-1781), pubblico dominio. Estratti dal testo digitale presente in [DeFide](https://github.com/tristinbaker/DeFide) e confrontati con quello di [LaParola](https://github.com/LPN6/LaParola). Numerazione della Volgata; i passi accanto ai titoli seguono la Bibbia CEI.
+- **Racconti:** scritti per questo libro.
 - **Dati dell'albero:** BibleData, CC BY 4.0. Fonti e modifiche sono indicate in fondo alla pagina dell'albero.
 - **Caratteri:** EB Garamond e Cormorant Garamond, SIL Open Font License 1.1 (`fonts/`).
 - **Sfoglio:** [StPageFlip](https://github.com/Nodlik/StPageFlip) 2.0.7, licenza MIT (`vendor/`).

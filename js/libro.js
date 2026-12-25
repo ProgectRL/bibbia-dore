@@ -83,7 +83,7 @@ const ALBERO = aggiungi("prosa albero", foglio(window.ALBERO_PRONTO
 aggiungi("prosa", foglio(`<h2>Nota</h2>
 <p>Gustave Doré nacque a Strasburgo nel 1832 e morì a Parigi nel 1883. Illustrò Dante, Cervantes, Milton, La Fontaine, le fiabe di Perrault. Disegnava fin da bambino, da autodidatta.</p>
 <p class="minuto">Le incisioni sono di pubblico dominio. Vengono dalle scansioni raccolte da Felix Just, S.J. (catholic-resources.org) e distribuite da Nainoia Inc (AionianBible.org). Sono state raddrizzate, ritagliate e virate sul colore di questa carta; il disegno non è stato toccato.</p>
-<p class="minuto">I testi sono stati scritti per questo libro. Anche i versetti sono resi in italiano per l’occasione, a volte in forma abbreviata: per la lettura e la preghiera rimandano alla Bibbia, di cui seguono la numerazione CEI.</p>
+<p class="minuto">I versetti vengono dalla Bibbia cattolica di Antonio Martini, arcivescovo di Firenze, che nel Settecento la tradusse dalla Volgata. È il testo che accompagnava queste tavole nell’edizione italiana dei Fratelli Treves (Milano, 1869-70). Sono estratti, con la numerazione della Volgata; i passi accanto ai titoli seguono invece la Bibbia CEI. I racconti sono stati scritti per questo libro.</p>
 <p class="minuto">Caratteri EB Garamond e Cormorant Garamond.</p>`), "Nota");
 aggiungi("rigida", el("div", "cornice"), "Fine", true);
 
