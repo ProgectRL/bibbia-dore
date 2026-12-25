@@ -26,7 +26,8 @@
 <header class="barra">
   <button id="b-indice" type="button" aria-haspopup="dialog">Indice</button>
   <button class="tinta" type="button" role="switch" aria-checked="false" aria-label="Tavole a colori"><span>B/N</span><i></i><span>Colori</span></button>
-  <button id="b-schermo" type="button">Schermo intero</button>
+  <button id="installa" type="button" hidden>Installa</button>
+  <button id="b-schermo" type="button" aria-label="Schermo intero"><span>Schermo intero</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
 </header>
 <main id="scena" aria-label="Libro da sfogliare"><div id="posto"><div id="libro"></div></div></main>
 <nav class="passi" aria-label="Sfoglia">
@@ -38,6 +39,12 @@
 <dialog id="indice" aria-labelledby="t-indice">
   <div class="testa"><h2 id="t-indice">Indice</h2><button type="button" data-chiudi>Chiudi</button></div>
   <div id="voci"></div>
+</dialog>
+
+<dialog id="come" aria-labelledby="t-come">
+  <div class="testa"><h2 id="t-come">Installa il libro</h2><button type="button" data-chiudi>Chiudi</button></div>
+  <ol id="passi-installa"></ol>
+  <p>Avrai il libro tra le tue app, con la sua icona. Dopo la prima apertura si legge anche senza rete.</p>
 </dialog>
 
 <dialog id="lente" aria-label="Tavola ingrandita">

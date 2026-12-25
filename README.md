@@ -4,7 +4,7 @@ Centoundici incisioni di Gustave Doré in un libro da sfogliare su telefono e co
 
 **Apri il libro:** https://progectrl.github.io/bibbia-dore/
 
-Si sfoglia trascinando gli angoli, con le frecce o dall'indice. Dopo la prima apertura funziona anche senza rete. Il tasto in alto passa dalle incisioni originali (B/N) alla versione a colori; le tavole a colori si scaricano solo quando si guardano.
+Si sfoglia trascinando gli angoli, con le frecce o dall'indice. Dopo la prima apertura funziona anche senza rete. Con «Installa» diventa un'app su telefono e PC. Il tasto in alto passa dalle incisioni originali (B/N) alla versione a colori; le tavole a colori si scaricano solo quando si guardano.
 
 ## La dedica
 

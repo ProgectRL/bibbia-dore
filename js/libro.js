@@ -334,7 +334,40 @@ tinte.forEach(b => b.addEventListener("click", () => {
 const bs = $("#b-schermo");
 if (!document.documentElement.requestFullscreen) bs.hidden = true;
 bs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-document.addEventListener("fullscreenchange", () => { bs.textContent = document.fullscreenElement ? "Esci da schermo intero" : "Schermo intero"; });
+document.addEventListener("fullscreenchange", () => { const n = document.fullscreenElement ? "Esci da schermo intero" : "Schermo intero"; bs.firstElementChild.textContent = n; bs.setAttribute("aria-label", n); });
+/* ---------- installazione ---------- */
+const tasto = $("#installa"), agente = navigator.userAgent;
+const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let invito = null;
+const gia = si => { if (si) memoria.set("dore-app", "1"); else memoria.via("dore-app"); tasto.hidden = app || si; };
+gia(!!memoria.get("dore-app"));
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); invito = e; gia(false); });
+addEventListener("appinstalled", () => { invito = null; gia(true); });
+// Dove il browser non offre l'installazione con un tasto si mostrano i passaggi a mano.
+const passaggi = () => {
+  if (/iPhone|iPad|iPod/.test(agente) || (/Mac/.test(agente) && navigator.maxTouchPoints > 1)) return ["Tocca Condividi, il quadrato con la freccia in su. Se non lo vedi, apri prima il menu del browser.", "Scorri e scegli «Aggiungi alla schermata Home».", "Tocca «Aggiungi»."];
+  if (/Android/.test(agente)) return ["Apri il menu del browser, i tre puntini.", "Scegli «Installa app» o «Aggiungi a schermata Home».", "Conferma. Se la voce non c’è, apri questa pagina con Chrome."];
+  if (/Edg\//.test(agente)) return ["Apri il menu di Edge, i tre puntini in alto a destra.", "Scegli «App», poi «Installa questo sito come app».", "Conferma con «Installa»."];
+  if (/Chrome\//.test(agente)) return ["Cerca l’icona di installazione a destra nella barra dell’indirizzo.", "Se non c’è, apri il menu con i tre puntini, poi «Trasmetti, salva e condividi» e «Installa pagina come app».", "Conferma con «Installa»."];
+  if (/Safari\//.test(agente) && /Mac/.test(agente)) return ["Apri il menu «File» di Safari.", "Scegli «Aggiungi al Dock».", "Conferma con «Aggiungi»."];
+  return ["Questo browser potrebbe non installare le pagine come app.", "Apri il libro con Chrome o con Edge e premi di nuovo «Installa»."];
+};
+tasto.onclick = async () => {
+  if (invito) { const i = invito; invito = null; await i.prompt(); if ((await i.userChoice).outcome === "accepted") gia(true); return; }
+  $("#passi-installa").replaceChildren(...passaggi().map(p => el("li", "", p)));
+  $("#come").showModal();
+};
+$("#come").addEventListener("click", e => { if (e.target.id === "come") e.target.close(); });
+
+/* Su iPhone l'app installata non vede la memoria di Safari, ma può vedere l'archivio delle pagine salvate:
+   la dedica si lascia anche lì, e l'app la riprende alla prima apertura. Resta sul dispositivo. */
+if (window.caches) (async () => {
+  const c = await caches.open("dore-dedica"), mia = memoria.get("dore-dedica");
+  if (mia) return c.put("dedica-locale", new Response(mia));
+  const r = app && await c.match("dedica-locale");
+  if (r) { memoria.set("dore-dedica", await r.text()); if (memoria.get("dore-dedica")) location.reload(); }
+})().catch(() => {});
+
 if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", async () => {
   await navigator.serviceWorker.register("sw.js");
   const sw = (await navigator.serviceWorker.ready).active;

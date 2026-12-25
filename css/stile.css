@@ -26,6 +26,11 @@ h1,h2,h3,p{margin:0}
 .tinta i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:currentColor;transition:left .2s}
 .tinta[aria-checked=true] i{background:linear-gradient(90deg,#5f86a8,#c99a4b,#a8383a)}.tinta[aria-checked=true] i::after{left:18px;background:#fff}
 @media (prefers-reduced-motion:reduce){.tinta i::after{transition:none}}
+#installa{color:var(--oro);font-weight:600}
+#b-schermo svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media (max-width:560px) and (orientation:portrait){.barra>button{padding:0 9px}#b-schermo span{display:none}#b-schermo svg{display:block}#b-schermo{min-width:44px;display:grid;place-items:center}#b-schermo[hidden]{display:none}}
+#come{margin:auto;width:min(440px,calc(100vw - 32px));padding:0 24px 24px;background:var(--carta);color:var(--ink);font-size:18px}
+#come .testa{margin:0 -14px 8px 0}#come ol{margin:0 0 14px;padding-left:1.3em}#come li+li{margin-top:6px}
 #scena{grid-row:2;display:grid;place-items:center;min-height:0;overflow:hidden}
 #posto{transition:transform .8s cubic-bezier(.3,.1,.2,1)}
 #libro{min-width:0!important;min-height:0!important;touch-action:pan-y pinch-zoom}
